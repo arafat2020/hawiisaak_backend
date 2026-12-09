@@ -1,0 +1,14 @@
+{% extends "admin/change_form.html" %}
+{% load i18n admin_urls %}
+
+{% block object-tools-items %}
+  {% if change and not is_popup %}
+    <li>
+      <a href="password/" class="historylink" style="background-color: #417690; color: #ffffff !important; font-weight: bold; border-radius: 4px; padding: 4px 12px; margin-right: 5px;">
+        🔑 {% translate "Change password" %}
+      </a>
+    </li>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}
+

@@ -1,0 +1,395 @@
+import os
+import zipfile
+import xml.etree.ElementTree as ET
+from django.core.management.base import BaseCommand
+from django.conf import settings
+
+from workout.models import (
+    Category,
+    Equipment,
+    Workout,
+    WorkoutStep,
+    WorkoutPlan,
+    WorkoutPlanDay,
+    WorkoutPlanExercise,
+)
+from workout.image_catalog import (
+    pick_category_network_image,
+    pick_equipment_network_image,
+    pick_plan_network_image,
+    pick_workout_network_image,
+)
+
+ULC_TO_REGION = {
+    'upper': 'upper_body',
+    'lower': 'lower_body',
+    'core': 'core',
+}
+
+MUSCLE_GROUP_CATEGORY = {
+    'Chest - Pectoralis': ('Chest', 'upper_body', ['Chest', 'Pectoralis']),
+    'Shoulders - Delts/Traps': ('Shoulders', 'upper_body', ['Shoulders', 'Deltoids', 'Trapezius']),
+    'Shoulders - Rotator Cuff': ('Shoulders', 'upper_body', ['Shoulders', 'Rotator Cuff']),
+    'Triceps': ('Arms', 'upper_body', ['Triceps', 'Arms']),
+    'Biceps': ('Arms', 'upper_body', ['Biceps', 'Arms']),
+    'Back - Latissimus Dorsi': ('Back', 'upper_body', ['Back', 'Latissimus Dorsi']),
+    'Back - Lat.Dorsi/Rhomboids': ('Back', 'upper_body', ['Back', 'Rhomboids', 'Latissimus Dorsi']),
+    'Lower Back - Erector Spinae': ('Core', 'core', ['Lower Back', 'Erector Spinae', 'Core']),
+    'Abdominals - Lower': ('Core', 'core', ['Lower Abs', 'Abdominals', 'Core']),
+    'Abdominals - Upper': ('Core', 'core', ['Upper Abs', 'Abdominals', 'Core']),
+    'Abdominals - Obliques': ('Core', 'core', ['Obliques', 'Abdominals', 'Core']),
+    'Abdominals - Total': ('Core', 'core', ['Abdominals', 'Core']),
+    'Calves - Gastrocnemius': ('Legs', 'lower_body', ['Calves', 'Gastrocnemius']),
+    'Calves - Soleus': ('Legs', 'lower_body', ['Calves', 'Soleus']),
+    'Legs - Quadriceps': ('Legs', 'lower_body', ['Quads', 'Glutes', 'Hamstrings']),
+    'Legs - Hamstrings': ('Legs', 'lower_body', ['Hamstrings', 'Glutes']),
+}
+
+MODALITY_LABELS = {'FW': 'free weights', 'C': 'cables', 'M': 'machine'}
+JOINT_LABELS = {'M': 'compound', 'S': 'isolation'}
+
+
+def _parse_bespoke_xlsx(path: str) -> list[dict]:
+    if not os.path.exists(path):
+        return []
+    rows = []
+    ns = {'s': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+    with zipfile.ZipFile(path) as z:
+        ss = []
+        if 'xl/sharedStrings.xml' in z.namelist():
+            sroot = ET.fromstring(z.read('xl/sharedStrings.xml'))
+            for si in sroot.findall('s:si', ns):
+                ss.append(''.join(t.text or '' for t in si.findall('.//s:t', ns)))
+        s2 = ET.fromstring(z.read('xl/worksheets/sheet2.xml'))
+        raw_rows = []
+        for row in s2.findall('.//s:row', ns):
+            vals = []
+            for c in row.findall('s:c', ns):
+                t = c.attrib.get('t')
+                if t == 'inlineStr':
+                    vals.append(''.join(x.text or '' for x in c.findall('.//s:t', ns)).strip())
+                else:
+                    v = c.find('s:v', ns)
+                    if v is None or v.text is None:
+                        vals.append('')
+                    elif t == 's':
+                        vals.append(ss[int(v.text)].strip())
+                    else:
+                        vals.append(v.text.strip())
+            if any(vals):
+                raw_rows.append(vals)
+        for vals in raw_rows[1:]:
+            if len(vals) >= 8 and vals[2]:
+                rows.append({
+                    'id': vals[0],
+                    'muscle_group': vals[1],
+                    'exercise': vals[2],
+                    'level': vals[3],
+                    'ulc': vals[4],
+                    'pp': vals[5],
+                    'modality': vals[6],
+                    'joint': vals[7],
+                })
+    return rows
+
+
+def _parse_resist_train_xls(path: str) -> list[dict]:
+    if not os.path.exists(path):
+        return []
+    try:
+        import xlrd
+    except ImportError:
+        return []
+    wb = xlrd.open_workbook(path)
+    if 'Exercise List' not in wb.sheet_names():
+        return []
+    sh = wb.sheet_by_name('Exercise List')
+    rows = []
+    for r in range(19, sh.nrows):
+        mg = str(sh.cell_value(r, 1)).strip()
+        name = str(sh.cell_value(r, 2)).strip()
+        lvl = str(sh.cell_value(r, 3)).strip()
+        ulc = str(sh.cell_value(r, 4)).strip()
+        pp = str(sh.cell_value(r, 5)).strip()
+        mod = str(sh.cell_value(r, 6)).strip()
+        jt = str(sh.cell_value(r, 7)).strip()
+        if name and mg:
+            rows.append({
+                'muscle_group': mg,
+                'exercise': name,
+                'level': lvl,
+                'ulc': ulc,
+                'pp': pp,
+                'modality': mod,
+                'joint': jt,
+            })
+    return rows
+
+
+def _curated_lower_body_highlights(xls_rows: list[dict]) -> list[dict]:
+    """Select key representative Lower Body exercises from resist_train_planner.xls."""
+    preferred_names = [
+        'Barbell Squat',
+        'Barbell Lunge',
+        'Barbell Reverse Lunge',
+        'Dumbbell Squat',
+        'Dumbbell Lunge',
+        'Leg Press',
+        'Leg Extension',
+        'Lying Leg Curl',
+        'Seated Leg Curl',
+        'Hip Lift',
+        'Elevated Hip Lift',
+        'Barbell Calf Raise',
+        'Calf Raise - Standing',
+        'Seated Calf Raise',
+    ]
+    by_lower = {r['exercise'].lower(): r for r in xls_rows}
+    selected = []
+    seen = set()
+    for name in preferred_names:
+        match = by_lower.get(name.lower())
+        if match and match['exercise'].lower() not in seen:
+            selected.append(match)
+            seen.add(match['exercise'].lower())
+    # Also include first 10 Lower-body rows from the spreadsheet if not already added
+    for r in xls_rows:
+        if r['ulc'].lower() == 'lower' and r['exercise'].lower() not in seen:
+            selected.append(r)
+            seen.add(r['exercise'].lower())
+            if len(selected) >= 18:
+                break
+    return selected
+
+
+class Command(BaseCommand):
+    help = (
+        'Reconcile workout data accuracy from resources/bespoke_workout_plans.xlsx and '
+        'resources/resist_train_planner.xls and seed verified network image URLs across all models.'
+    )
+
+    def handle(self, *args, **options):
+        base_dir = settings.BASE_DIR
+        resources_dir = os.path.join(base_dir, 'resources')
+        bespoke_path = os.path.join(resources_dir, 'bespoke_workout_plans.xlsx')
+        xls_path = os.path.join(resources_dir, 'resist_train_planner.xls')
+
+        bespoke_rows = _parse_bespoke_xlsx(bespoke_path)
+        xls_rows = _parse_resist_train_xls(xls_path)
+        lower_highlights = _curated_lower_body_highlights(xls_rows)
+
+        # 1. Ensure canonical Categories with accurate body_region and network image_url
+        canonical_cats = [
+            ('Chest', 'chest', 'upper_body', 'body-chest'),
+            ('Shoulders', 'shoulders', 'upper_body', 'body-shoulders'),
+            ('Back', 'back', 'upper_body', 'body-back'),
+            ('Arms', 'arms', 'upper_body', 'body-arms'),
+            ('Legs', 'legs', 'lower_body', 'body-legs'),
+            ('Core', 'core', 'core', 'body-core'),
+        ]
+        cat_map = {}
+        for name, slug, region, icon in canonical_cats:
+            cat = Category.objects.filter(name__iexact=name).first()
+            if not cat:
+                cat = Category.objects.create(
+                    name=name,
+                    slug=slug,
+                    body_region=region,
+                    icon=icon,
+                    image_url=pick_category_network_image(name, region),
+                )
+            else:
+                cat.body_region = region
+                if not cat.slug:
+                    cat.slug = slug
+                if not cat.icon:
+                    cat.icon = icon
+                cat.image_url = pick_category_network_image(cat.name, region)
+                cat.save()
+            cat_map[name] = cat
+
+        # Backfill image_url on all other existing categories
+        for cat in Category.objects.all():
+            if not cat.image_url:
+                cat.image_url = pick_category_network_image(cat.name, cat.body_region or '')
+                cat.save(update_fields=['image_url'])
+
+        # 2. Ensure Equipment records have network image_url
+        eq_map = {}
+        for eq_name in ['Barbell', 'Dumbbell', 'Cable', 'Machine', 'Bodyweight']:
+            eq = Equipment.objects.filter(title__iexact=eq_name).first()
+            if not eq:
+                eq = Equipment.objects.create(
+                    title=eq_name,
+                    description=f'{eq_name} resistance training equipment.',
+                    image_url=pick_equipment_network_image(eq_name),
+                )
+            eq_map[eq_name] = eq
+
+        for eq in Equipment.objects.all():
+            if not eq.image_url:
+                eq.image_url = pick_equipment_network_image(eq.title)
+                eq.save(update_fields=['image_url'])
+
+        # 3. Reconcile & seed exercises from bespoke_workout_plans.xlsx + Lower Body highlights from resist_train_planner.xls
+        combined = {}
+        for row in bespoke_rows + lower_highlights:
+            key = row['exercise'].strip().lower()
+            if key not in combined:
+                combined[key] = row
+
+        created_workouts = 0
+        updated_workouts = 0
+        for _, row in combined.items():
+            title = row['exercise'].strip()
+            mg = row['muscle_group'].strip()
+            ulc_region = ULC_TO_REGION.get(row['ulc'].strip().lower(), 'upper_body')
+            cat_name, mapped_region, muscles = MUSCLE_GROUP_CATEGORY.get(
+                mg,
+                (
+                    'Core' if ulc_region == 'core' else ('Legs' if ulc_region == 'lower_body' else 'Chest'),
+                    ulc_region,
+                    [mg],
+                ),
+            )
+            # Trust spreadsheet U/L/C column as authoritative body region
+            final_region = ulc_region
+            if final_region == 'core':
+                cat_obj = cat_map['Core']
+            elif final_region == 'lower_body':
+                cat_obj = cat_map['Legs']
+            else:
+                cat_obj = cat_map.get(cat_name, cat_map['Chest'])
+
+            lvl_raw = (row.get('level') or 'beginner').strip().lower()
+            lvl = 'intermediate' if 'inter' in lvl_raw else ('hard' if 'adv' in lvl_raw else 'beginner')
+            mod = (row.get('modality') or 'FW').strip()
+            jt = (row.get('joint') or 'M').strip()
+            pp = (row.get('pp') or 'Push').strip()
+
+            is_plank = 'plank' in title.lower()
+            sets_val = '3' if is_plank else '3-4'
+            reps_val = '30s-60s' if is_plank else ('8-12' if lvl != 'beginner' else '10-12')
+            rest_val = '45s' if is_plank else '60s'
+            flag_val = 'home' if (mod == 'FW' and 'barbell' not in title.lower()) else 'gym'
+            img_url = pick_workout_network_image(title=title, muscle_group=mg, body_region=final_region)
+
+            workout = Workout.objects.filter(title__iexact=title).first()
+            if not workout:
+                workout = Workout.objects.create(
+                    title=title,
+                    image_url=img_url,
+                    duration_minutes=15,
+                    level=lvl,
+                    flag=flag_val,
+                    sets=sets_val,
+                    reps=reps_val,
+                    rest=rest_val,
+                    target_muscles=muscles,
+                    category=cat_obj,
+                    calories=120,
+                    is_active=True,
+                )
+                created_workouts += 1
+            else:
+                workout.category = cat_obj
+                workout.target_muscles = muscles
+                workout.level = lvl
+                workout.sets = workout.sets or sets_val
+                workout.reps = workout.reps or reps_val
+                workout.rest = workout.rest or rest_val
+                workout.image_url = img_url
+                workout.is_active = True
+                workout.save()
+                updated_workouts += 1
+
+            # Ensure equipment link
+            if not workout.equipment.exists():
+                t_low = title.lower()
+                if 'barbell' in t_low:
+                    workout.equipment.add(eq_map['Barbell'])
+                elif 'dumbbell' in t_low or 'arnold' in t_low:
+                    workout.equipment.add(eq_map['Dumbbell'])
+                elif mod == 'C' or 'cable' in t_low:
+                    workout.equipment.add(eq_map['Cable'])
+                elif mod == 'M' or 'machine' in t_low or 'press' in t_low and 'leg' in t_low:
+                    workout.equipment.add(eq_map['Machine'])
+                else:
+                    workout.equipment.add(eq_map['Bodyweight'])
+
+            # Ensure clear step-by-step instructions
+            if not workout.steps.exists():
+                mod_txt = MODALITY_LABELS.get(mod, 'controlled')
+                jt_txt = JOINT_LABELS.get(jt, 'strength')
+                WorkoutStep.objects.create(
+                    workout=workout,
+                    order=1,
+                    description=f'Build strength with {title}, targeting {", ".join(muscles[:3])}.',
+                )
+                WorkoutStep.objects.create(
+                    workout=workout,
+                    order=2,
+                    description=f'Set up with stable posture and engage your core before starting the {pp.lower()} movement.',
+                )
+                WorkoutStep.objects.create(
+                    workout=workout,
+                    order=3,
+                    description=f'Perform the {jt_txt} {mod_txt} motion smoothly through a full range of motion.',
+                )
+                WorkoutStep.objects.create(
+                    workout=workout,
+                    order=4,
+                    description=f'Return with control to the starting position and complete {sets_val} sets of {reps_val} reps.',
+                )
+
+        # 4. Audit & fix body_region + image_url for ALL existing workouts in DB
+        lower_keywords = ('squat', 'lunge', 'leg press', 'leg extension', 'leg curl', 'calf', 'calves', 'glute', 'hip thrust', 'hip lift', 'hamstring', 'quad', 'deadlift')
+        core_keywords = ('plank', 'crunch', 'sit-up', 'sit up', 'abdominal', 'oblique', 'heel touch', 'superman', 'back raise', 'core')
+
+        for w in Workout.objects.select_related('category').all():
+            t_low = w.title.lower()
+            m_low = ' '.join(w.target_muscles or []).lower()
+            if any(k in t_low or k in m_low for k in core_keywords):
+                if not w.category or w.category.body_region != 'core':
+                    w.category = cat_map['Core']
+            elif any(k in t_low or k in m_low for k in lower_keywords):
+                if not w.category or w.category.body_region != 'lower_body':
+                    w.category = cat_map['Legs']
+
+            region = w.category.body_region if w.category else 'upper_body'
+            if not w.image_url:
+                w.image_url = pick_workout_network_image(
+                    title=w.title,
+                    muscle_group=' '.join(w.target_muscles or []),
+                    body_region=region,
+                )
+            w.save()
+
+        # 5. Backfill network image_url on ALL WorkoutPlans and link PlanExercises to canonical Workouts
+        for plan in WorkoutPlan.objects.all():
+            if not plan.image_url:
+                plan.image_url = pick_plan_network_image(plan.title, plan.location)
+                plan.save(update_fields=['image_url'])
+
+        linked_pe = 0
+        for pe in WorkoutPlanExercise.objects.filter(workout__isnull=True):
+            w = Workout.objects.filter(title__iexact=pe.title.strip()).first()
+            if w:
+                pe.workout = w
+                pe.save(update_fields=['workout'])
+                linked_pe += 1
+
+        # Summary stats
+        upper_cnt = Workout.objects.filter(is_active=True, category__body_region='upper_body').count()
+        lower_cnt = Workout.objects.filter(is_active=True, category__body_region='lower_body').count()
+        core_cnt = Workout.objects.filter(is_active=True, category__body_region='core').count()
+        missing_imgs = Workout.objects.filter(image_url='').count()
+
+        self.stdout.write(
+            self.style.SUCCESS(
+                f'Catalog seeded & verified! Created={created_workouts}, Updated={updated_workouts}, '
+                f'LinkedPlanExercises={linked_pe}. '
+                f'Active workouts by region: Upper={upper_cnt}, Lower={lower_cnt}, Core={core_cnt}. '
+                f'Missing workout image_url={missing_imgs}.'
+            )
+        )

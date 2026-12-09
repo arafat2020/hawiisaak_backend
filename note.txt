@@ -1,0 +1,25 @@
+make CI-CD Pipeline
+
+
+GitHubflow for GitHub action 
+
+- firstly build image then push docker hub
+- docker login 
+- then login hostinger
+- this is key: ssh root@187.77.182.87
+- passoword : ac+R1#9HFyM9gZ9a
+- after login go to this path : /root/backend
+- send update .env and docker-compose.yml file
+- then pull the image from docker hub
+- then up the all container from compose file 
+
+
+- step : 01
+- step : 02
+- step : 03
+- step : 04
+- step : 05
+- send : 06
+- send : 07
+
+

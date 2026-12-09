@@ -1,0 +1,141 @@
+# ==============================
+# Python
+# ==============================
+
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environment
+venv/
+.venv/
+env/
+.env/
+ENV/
+AuthKey_D22C7B6QCK.p8
+*.p8
+service-account-key.json
+*service-account*.json
+public/
+
+
+# Python packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# ==============================
+# Django
+# ==============================
+
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Django static/media
+/static/
+/media/
+
+# Django migrations
+# Keep migration files in Git.
+# authentication/migrations/*
+# !authentication/migrations/__init__.py
+
+
+# ==============================
+# Environment Variables
+# ==============================
+
+!.env.example
+
+
+# ==============================
+# IDE / Editor
+# ==============================
+
+.idea/
+*.swp
+*.swo
+
+# VS Code
+.history/
+prompt/
+
+# ==============================
+# OS Files
+# ==============================
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+
+# ==============================
+# Testing / Coverage
+# ==============================
+
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+
+# ==============================
+# Type Checking / Linters
+# ==============================
+
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.ruff_cache/
+
+
+# ==============================
+# Docker
+# ==============================
+
+docker-compose.override.yml
+
+
+# ==============================
+# Secrets / Private Keys
+# ==============================
+
+*.pem
+*.key
+*.p8
+*.p12
+*.crt
+
+# Apple Sign In private key
+AuthKey_*.p8
+
+
+# ==============================
+# Logs
+# ==============================
+
+logs/
+*.log
+
+
+# ==============================
+# Temporary & Stray Files
+# ==============================
+
+*.tmp
+*.temp
+*.bak
+Untitled Project/
+prompt.txt
+login
+.gitignore
+config.bat
+node_modules

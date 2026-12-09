@@ -1,0 +1,278 @@
+from datetime import timedelta
+from io import BytesIO
+from unittest.mock import patch
+
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+from PIL import Image
+from rest_framework import status
+from rest_framework.test import APIClient
+
+from dashboard.models import ScanLog, Subscription, UserSubscription
+from workout.models import (
+    Category,
+    Equipment,
+    Workout,
+    WorkoutPlan,
+    WorkoutPlanExercise,
+)
+
+User = get_user_model()
+
+
+def _make_test_image(name='equip.jpg'):
+    buf = BytesIO()
+    Image.new('RGB', (64, 64), color=(120, 120, 120)).save(buf, format='JPEG')
+    buf.seek(0)
+    return SimpleUploadedFile(name, buf.read(), content_type='image/jpeg')
+
+
+class ClientRequirementsBackendTestCase(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.free_user = User.objects.create_user(
+            email='free_client@example.com',
+            password='password123',
+            username='free_client',
+        )
+        self.pro_user = User.objects.create_user(
+            email='pro_client@example.com',
+            password='password123',
+            username='pro_client',
+        )
+        UserSubscription.objects.create(
+            user=self.pro_user,
+            status='active',
+            current_period_end=timezone.now() + timedelta(days=30),
+        )
+
+        self.cat_upper, _ = Category.objects.get_or_create(
+            name='Chest',
+            defaults={'slug': 'chest-test', 'body_region': 'upper_body'},
+        )
+        self.equipment, _ = Equipment.objects.get_or_create(
+            title='Test Olympic Barbell',
+            defaults={'description': 'Olympic Barbell'},
+        )
+        self.workout, _ = Workout.objects.get_or_create(
+            title='Test Barbell Bench Press',
+            defaults={
+                'category': self.cat_upper,
+                'target_muscles': ['Chest', 'Triceps'],
+                'sets': '3',
+                'reps': '8-12',
+                'rest': '60s',
+                'is_active': True,
+            },
+        )
+        self.workout.equipment.add(self.equipment)
+
+        self.gym_plan = WorkoutPlan.objects.create(
+            title='Gym Workout Plan',
+            description='Beginner gym programme',
+            level='beginner',
+            location='gym',
+            is_active=True,
+        )
+        WorkoutPlanExercise.objects.create(
+            plan=self.gym_plan,
+            workout=self.workout,
+            title=self.workout.title,
+            order=1,
+            day_number=1,
+            day_name='Day 1: Push',
+        )
+        self.home_plan = WorkoutPlan.objects.create(
+            title='Home Workout Plan',
+            description='Beginner home programme',
+            level='beginner',
+            location='home',
+            is_active=True,
+        )
+
+    def test_browse_workout_paywall_enforcement(self):
+        detail_url = reverse('workout-detail', kwargs={'pk': self.workout.id})
+
+        # Free user opening from Browse Workouts -> 403 premium_required
+        self.client.force_authenticate(user=self.free_user)
+        res = self.client.get(f'{detail_url}?access_source=browse')
+        self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(res.data.get('code'), 'premium_required')
+
+        # Free user opening from free New to Fitness plan -> 200 OK
+        res_plan = self.client.get(
+            f'{detail_url}?access_source=plan&plan_id={self.gym_plan.id}'
+        )
+        self.assertEqual(res_plan.status_code, status.HTTP_200_OK)
+
+        # Free user starting session from Browse Workouts -> 403 premium_required
+        start_url = reverse('workout-session-start')
+        res_start = self.client.post(
+            start_url,
+            {'workout_id': self.workout.id, 'access_source': 'browse', 'resume': False},
+            format='json',
+        )
+        self.assertEqual(res_start.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(res_start.data.get('code'), 'premium_required')
+
+        # HYKX Pro user opening from Browse Workouts -> 200 OK
+        self.client.force_authenticate(user=self.pro_user)
+        res_pro = self.client.get(f'{detail_url}?access_source=browse')
+        self.assertEqual(res_pro.status_code, status.HTTP_200_OK)
+
+    def test_save_and_resume_workout_session_and_progress_activities(self):
+        self.client.force_authenticate(user=self.pro_user)
+
+        # 1. Start session
+        start_res = self.client.post(
+            reverse('workout-session-start'),
+            {'workout_id': self.workout.id, 'access_source': 'browse', 'resume': False},
+            format='json',
+        )
+        self.assertEqual(start_res.status_code, status.HTTP_201_CREATED)
+
+        # 2. Log a set
+        set_res = self.client.post(
+            reverse('workout-session-active-sets'),
+            {
+                'exercise_id': self.workout.id,
+                'set_number': 1,
+                'weight_kg': 60.0,
+                'reps': 10,
+                'is_completed': True,
+            },
+            format='json',
+        )
+        self.assertEqual(set_res.status_code, status.HTTP_201_CREATED)
+
+        # 3. Save Workout (pauses session)
+        save_res = self.client.post(reverse('workout-session-active-save'), {}, format='json')
+        self.assertEqual(save_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(save_res.data['status'], 'paused')
+        self.assertTrue(save_res.data['is_paused'])
+        self.assertTrue(save_res.data['has_active_session'])
+
+        # 4. Active endpoint still returns saved/paused session
+        active_res = self.client.get(reverse('workout-session-active'))
+        self.assertEqual(active_res.status_code, status.HTTP_200_OK)
+        self.assertTrue(active_res.data['has_active_session'])
+        self.assertTrue(active_res.data['is_paused'])
+
+        # 5. Logging another set resumes the session
+        set2_res = self.client.post(
+            reverse('workout-session-active-sets'),
+            {
+                'exercise_id': self.workout.id,
+                'set_number': 2,
+                'weight_kg': 65.0,
+                'reps': 8,
+                'is_completed': True,
+            },
+            format='json',
+        )
+        self.assertEqual(set2_res.status_code, status.HTTP_201_CREATED)
+
+        # 6. Finish Workout
+        finish_res = self.client.post(reverse('workout-session-active-finish'), {}, format='json')
+        self.assertEqual(finish_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(finish_res.data['status'], 'completed')
+
+        # 7. Progress summary includes activities breakdown for Daily Activity & My Progress
+        summary_res = self.client.get(f"{reverse('workout-progress-summary')}?period=today")
+        self.assertEqual(summary_res.status_code, status.HTTP_200_OK)
+        self.assertIn('activities', summary_res.data)
+        self.assertEqual(len(summary_res.data['activities']), 1)
+        activity = summary_res.data['activities'][0]
+        self.assertEqual(activity['total_sets'], 2)
+        self.assertEqual(len(activity['exercises']), 1)
+        self.assertEqual(len(activity['exercises'][0]['sets']), 2)
+        self.assertEqual(activity['exercises'][0]['sets'][0]['weight_kg'], 60.0)
+        self.assertEqual(activity['exercises'][0]['sets'][1]['reps'], 8)
+        self.assertTrue(activity['image'].startswith('https://'))
+        self.assertEqual(activity['total_reps'], 18)
+        self.assertIn('personal_records', summary_res.data)
+        self.assertEqual(summary_res.data['personal_records']['max_weight']['weight_kg'], 65.0)
+        self.assertEqual(summary_res.data['personal_records']['most_reps']['reps'], 10)
+        self.assertEqual(summary_res.data['summary']['training_days'], 1)
+
+        # Period aliases: daily, weekly, monthly
+        for alias, expected_period in [('daily', 'today'), ('weekly', '1w'), ('monthly', '1m')]:
+            r = self.client.get(f"{reverse('workout-progress-summary')}?period={alias}")
+            self.assertEqual(r.status_code, status.HTTP_200_OK)
+            self.assertEqual(r.data['period'], expected_period)
+
+    @patch('cloudinary.models.CloudinaryField.pre_save', return_value='')
+    @patch('workout.views.identify_equipment_with_gemini')
+    def test_scan_quota_two_free_scans_and_ai_workout_plan(self, mock_identify, _mock_upload):
+        mock_identify.return_value = ('Test Olympic Barbell', 0.95, ['Test Olympic Barbell'], None)
+        self.client.force_authenticate(user=self.free_user)
+
+        quota_url = reverse('equipment-scan-quota')
+        scan_url = reverse('equipment-scan')
+
+        # Initial quota: 2 remaining
+        q0 = self.client.get(quota_url)
+        self.assertEqual(q0.status_code, status.HTTP_200_OK)
+        self.assertEqual(q0.data['remaining'], 2)
+        self.assertTrue(q0.data['can_scan'])
+
+        # 1st free scan -> 200 OK + ai_workout_plan + quota remaining=1
+        s1 = self.client.post(scan_url, {'image': _make_test_image('s1.jpg')}, format='multipart')
+        self.assertEqual(s1.status_code, status.HTTP_200_OK)
+        self.assertIsNotNone(s1.data.get('ai_workout_plan'))
+        self.assertEqual(s1.data['scan_quota']['remaining'], 1)
+
+        # 2nd free scan -> 200 OK + quota remaining=0, can_scan=False
+        s2 = self.client.post(scan_url, {'image': _make_test_image('s2.jpg')}, format='multipart')
+        self.assertEqual(s2.status_code, status.HTTP_200_OK)
+        self.assertEqual(s2.data['scan_quota']['remaining'], 0)
+        self.assertFalse(s2.data['scan_quota']['can_scan'])
+
+        # 3rd scan by free user -> 403 scan_limit_reached
+        s3 = self.client.post(scan_url, {'image': _make_test_image('s3.jpg')}, format='multipart')
+        self.assertEqual(s3.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(s3.data.get('code'), 'scan_limit_reached')
+
+        # Pro user has unlimited scans
+        self.client.force_authenticate(user=self.pro_user)
+        q_pro = self.client.get(quota_url)
+        self.assertTrue(q_pro.data['is_pro'])
+        self.assertIsNone(q_pro.data['remaining'])
+        self.assertTrue(q_pro.data['can_scan'])
+
+    def test_new_to_fitness_plans_free_for_all_users(self):
+        # Even unauthenticated / free users can access Gym and Home plans
+        url = reverse('new-to-fitness-plans')
+        res = self.client.get(url)
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertIsNotNone(res.data.get('gym'))
+        self.assertIsNotNone(res.data.get('home'))
+        self.assertEqual(res.data['gym']['location'], 'gym')
+        self.assertEqual(res.data['home']['location'], 'home')
+        self.assertTrue(str(res.data['gym']['image']).startswith('https://'))
+        self.assertTrue(str(res.data['home']['image']).startswith('https://'))
+
+    def test_seed_client_catalog_accuracy_and_network_images(self):
+        from django.core.management import call_command
+        call_command('seed_client_catalog')
+
+        # Upper Body, Lower Body, and Core must all have active exercises with https image_url
+        upper = Workout.objects.filter(is_active=True, category__body_region='upper_body')
+        lower = Workout.objects.filter(is_active=True, category__body_region='lower_body')
+        core = Workout.objects.filter(is_active=True, category__body_region='core')
+
+        self.assertGreater(upper.count(), 0)
+        self.assertGreater(lower.count(), 0)
+        self.assertGreater(core.count(), 0)
+
+        # Lower Back / Erector Spinae exercises from bespoke_workout_plans.xlsx must be Core
+        superman = Workout.objects.filter(title__iexact='Alternating Superman').first()
+        self.assertIsNotNone(superman)
+        self.assertEqual(superman.category.body_region, 'core')
+
+        # Every active workout must have a network image URL
+        self.assertEqual(Workout.objects.filter(is_active=True, image_url='').count(), 0)
+        self.assertEqual(WorkoutPlan.objects.filter(is_active=True, image_url='').count(), 0)

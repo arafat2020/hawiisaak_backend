@@ -1,0 +1,86 @@
+services:
+  db:
+    image: postgres:14
+    container_name: hawiisaac_postgres_db
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+  redis:
+    image: redis:7
+    container_name: hawiisaac_redis
+    command: redis-server --maxmemory 300mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    image: anower77/hawiisaac-backend:latest
+    container_name: hawiisaac_web_server
+
+    working_dir: /app
+
+    command: >-
+      sh -c "python manage.py makemigrations --noinput &&
+             python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput &&
+             gunicorn --bind 0.0.0.0:8000 --workers 3 --worker-class gthread --threads 2 --timeout 300 --keep-alive 5 --max-requests 1000 --max-requests-jitter 100 hawiisaac.wsgi:application"
+
+    env_file:
+      - .env
+
+    volumes:
+      - ./:/app
+      - staticfiles:/app/staticfiles
+      - media:/app/media
+
+    ports:
+      - "9003:8000"
+
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    networks:
+      - app-network
+
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  staticfiles:
+  media:
+
+networks:
+  app-network:
+    driver: bridge
+
+
+
+

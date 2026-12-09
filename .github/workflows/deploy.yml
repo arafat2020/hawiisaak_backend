@@ -1,0 +1,71 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # ── 1. Checkout ──────────────────────────────────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ── 2. Login to Docker Hub ───────────────────────────────────────────────
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      # ── 3. Build & Push image to Docker Hub ─────────────────────────────────
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/hawiisaac-backend:latest
+
+      # ── 4. SSH → pull image → restart containers ────────────────────────────
+      - name: Deploy on Hostinger
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          envs: DOCKER_USERNAME,DOCKER_PASSWORD
+          script: |
+            set -e
+            cd /root/backend
+
+            if [ -f .env ]; then
+              sed -i 's|^GOOGLE_CLIENT_ID=.*|GOOGLE_CLIENT_ID=80970139200-1nooq15n3lh9n8k03jk4sqc0tm5gghlm.apps.googleusercontent.com|' .env
+              sed -i 's|^GOOGLE_PLAY_PACKAGE_NAME=.*|GOOGLE_PLAY_PACKAGE_NAME=com.hykx.app|' .env
+            fi
+
+            echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+
+            docker pull $DOCKER_USERNAME/hawiisaac-backend:latest
+
+            docker compose down --remove-orphans
+            docker compose up -d
+
+            echo "Waiting for services to become ready..."
+            sleep 10
+
+            docker compose exec -T web python manage.py migrate --noinput
+
+            docker image prune -f
+
+            echo "=== Live Container Status ==="
+            docker compose ps
+
+            echo "Deployment complete"
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}

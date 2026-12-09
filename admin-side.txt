@@ -1,0 +1,211 @@
+
+admin side
+---------------
+
+dashboard 
+-----------
+- total members 
+- equipment scans this week 
+- workouts logged 
+- open support requests
+
+scans by category
+- machine 
+- dumbbell 
+- barbell
+- cable
+- free weights
+- cardio
+- bodyweight
+
+scans vs workouts
+- { 	
+	scan : [
+			{
+				day : 1, 
+				value : 400,	
+			},
+			{
+				day : 2, 
+				value : 400,	
+			},
+			.
+			.
+			.
+			.
+			{
+				day : 30, 
+				value : 400,	
+			},
+	]
+	
+	workouts : [
+			{
+				day : 1, 
+				value : 400,	
+			},
+			{
+				day : 2, 
+				value : 400,	
+			},
+			.
+			.
+			.
+			.
+			{
+				day : 30, 
+				value : 400,	
+			},
+	]
+
+}
+
+
+
+recent activity 
+- member 
+- action 
+- details
+- time
+
+
+
+user (search filter system )
+----------
+- member
+- joined data
+- plan (pro / plus)
+- last scan time
+- workouts
+- status (active / new / unverified)
+
+must added pagination 
+
+
+equipment category  (search filter system )
+-------------------
+- equipment name
+- category : cable
+- exercises : 34
+- scan volume : 3423
+- match accuracy : 90%
+
+must added pagination 
+
+
+workouts & exercises
+---------------------
+- workout
+- linked equipment 
+- duration 
+- level (beginner / intermediate / advanced) 
+- completions 
+- state (published / unpublished)
+
+
+scan activity
+-----------------
+
+scan volume 
+- { 	
+	scan : [
+			{
+				day : 1, 
+				value : 1400,	
+			},
+			{
+				day : 2, 
+				value : 2400,	
+			},
+			.
+			.
+			.
+			.
+			{
+				day : 30, 
+				value : 900,	
+			},
+	]
+}
+
+
+scan log
+==
+- member 
+- equipment matched 
+- confidence ( 90% ) 
+- location
+- result (matched / low-confidence / failed)
+- time
+
+
+
+support requests
+-------------------
+- ticket
+- subject
+- member
+- priority (high / medium / low) 
+- status   (open / pending / resolved)
+- updated
+
+
+subscription
+------------------
+- title 
+- tier badge
+- CTA button label
+- subtitle
+- benefits
+
+plans
+- monthly plan
+- price
+- billing note
+- save badge (option)
+- yearly plan
+- cadence label 
+- price
+- billing note
+- save badge (option)
+
+
+settings
+-------------------
+- app name
+- support email
+- default unit system
+
+
+features
+- equipment scanning
+- progress reminders
+- maintenance mode
+
+admin team 
+
+==================================================================
+
+
+
+
+
+
+All Endpoints — api/admin-panel/
+Method	Endpoint	Description
+GET	api/admin-panel/dashboard/	Stats, charts, recent activity
+GET	api/admin-panel/users/?search=&status=	Paginated users
+GET	api/admin-panel/equipment/?search=&category=	Paginated equipment
+GET	api/admin-panel/workouts/?search=&level=&state=	Paginated workouts
+GET	api/admin-panel/scans/volume/	30-day scan chart data
+GET	api/admin-panel/scans/logs/?search=&result=	Paginated scan logs
+GET/PATCH	api/admin-panel/support/?status=&priority=	Support tickets
+PATCH	api/admin-panel/support/<id>/	Update ticket status
+GET/POST	api/admin-panel/subscriptions/	Subscription plans
+PUT/DELETE	api/admin-panel/subscriptions/<id>/	Manage plan
+GET/PATCH	api/admin-panel/settings/	App settings
+GET/POST	api/admin-panel/team/	Admin team
+PATCH/DELETE	api/admin-panel/team/<id>/	Manage team member
+All endpoints require is_staff=True (admin token). Pagination returns count, next, previous, results.
+
+

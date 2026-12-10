@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:14
+    image: postgres:17
     container_name: hawiisaac_postgres_db
     env_file:
       - .env
@@ -16,11 +16,10 @@ services:
       - app-network
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
       interval: 10s
       timeout: 5s
       retries: 5
-
 
   redis:
     image: redis:7
@@ -32,15 +31,16 @@ services:
       - app-network
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 10s
       timeout: 5s
       retries: 5
 
   web:
-    image: anower77/hawiisaac-backend:latest
+    build: .
+    image: softvence/hawiisaac-backend:latest
     container_name: hawiisaac_web_server
-
+    platform: linux/amd64
     working_dir: /app
 
     command: >-
@@ -80,7 +80,3 @@ volumes:
 networks:
   app-network:
     driver: bridge
-
-
-
-

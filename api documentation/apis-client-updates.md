@@ -14,7 +14,7 @@ Workouts can be opened from multiple places in the app. The client passes `acces
 
 ### Affected Endpoints
 - `GET /api/workouts/<pk>/?access_source=...`
-- `GET /api/v1/workouts/<pk>/?access_source=...`
+- `GET /api/fittrack/workouts/<pk>/?access_source=...`
 - `GET /api/scan/<pk>/?access_source=...`
 - `POST /api/workout-sessions/start/`
 - `POST /api/workout-sessions/<pk>/add-exercise/`
@@ -75,7 +75,7 @@ Free users receive **2 free equipment scans** with suggested exercises and an AI
     ```
 
 ### Scan Equipment & Generate AI Workout Plan
-- **`POST /api/scan/`**, **`POST /api/equipment-scans/`**, **`POST /api/v1/equipment/scan/`**
+- **`POST /api/scan/`**, **`POST /api/equipment-scans/`**, **`POST /api/equipment/scan/`**
   - **Success Response (`200 OK`):** Includes `ai_workout_plan` and `scan_quota`:
     ```json
     {
@@ -132,7 +132,7 @@ Free users receive **2 free equipment scans** with suggested exercises and an AI
 
 ## 4. New to Fitness? (Free Beginner Programmes)
 
-- **`GET /api/plans/new-to-fitness/`** (alias: `GET /api/v1/plans/new-to-fitness/`)
+- **`GET /api/plans/new-to-fitness/`**
   - **Auth:** Public (`AllowAny` — free for all users without HYKX Pro)
   - **Response (`200 OK`):**
     ```json
@@ -146,7 +146,7 @@ Free users receive **2 free equipment scans** with suggested exercises and an AI
 
 ## 5. Progress Summary & Daily Activity Breakdown (`activities`)
 
-- **`GET /api/progress/summary/?period=today|1w|1m`** (alias: `GET /api/v1/progress/summary/`)
+- **`GET /api/progress/summary/?period=today|1w|1m`**
   - Now includes an **`activities`** array alongside `summary`, `daily_breakdown`, and `sessions`, providing per-exercise sets, reps, weights (kg), muscle groups, and completion timestamps for **Daily Activity** and **My Progress**:
     ```json
     "activities": [

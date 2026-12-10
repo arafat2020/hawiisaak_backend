@@ -6,9 +6,8 @@ This document provides complete API reference, query parameters, request/respons
 
 ## Base URLs
 
-- **Production**: `https://hykxapp.com/api/v1/`
-- **Development**: `http://localhost:8000/api/v1/`
-- **Backward-Compatible Unversioned Base**: `/api/` (all new endpoints are aliased to `/api/` as well as `/api/v1/`)
+- **Production**: `https://api.hykxapp.com/api/`
+- **Development**: `http://localhost:8000/api/`
 
 ---
 
@@ -33,7 +32,7 @@ Returns dynamic data configured for the mobile Home Screen:
 
 ### Endpoint
 ```http
-GET /api/v1/home/
+GET /api/home/
 ```
 *Also accessible at: `GET /api/home/`*
 
@@ -42,7 +41,7 @@ GET /api/v1/home/
 
 ### Sample Request
 ```bash
-curl -X GET "https://hykxapp.com/api/v1/home/" \
+curl -X GET "https://api.hykxapp.com/api/home/" \
      -H "Authorization: Bearer <your_access_token>"
 ```
 
@@ -63,21 +62,21 @@ curl -X GET "https://hykxapp.com/api/v1/home/" \
       "title": "Scan Equipment",
       "subtitle": "Scan machines with AI",
       "icon": "camera",
-      "action_url": "/api/v1/equipment/scan/"
+      "action_url": "/api/equipment/scan/"
     },
     {
       "id": "browse_workouts",
       "title": "Browse Workouts",
       "subtitle": "Explore 250+ targeted exercises",
       "icon": "dumbbell",
-      "action_url": "/api/v1/workouts/"
+      "action_url": "/api/fittrack/workouts/"
     },
     {
       "id": "my_progress",
       "title": "My Progress",
       "subtitle": "Track sets, reps & PRs",
       "icon": "chart",
-      "action_url": "/api/v1/progress/"
+      "action_url": "/api/progress/"
     }
   ],
   "body_regions": [
@@ -210,7 +209,7 @@ Retrieves database-backed body-part categories with stable IDs, unique slugs, bo
 
 ### Endpoint
 ```http
-GET /api/v1/workouts/categories/
+GET /api/workouts/categories/
 ```
 *Also accessible at: `GET /api/workouts/categories/`*
 
@@ -223,13 +222,13 @@ GET /api/v1/workouts/categories/
 ### Sample Requests
 ```bash
 # 1. Get all categories
-curl -X GET "https://hykxapp.com/api/v1/workouts/categories/"
+curl -X GET "https://api.hykxapp.com/api/workouts/categories/"
 
 # 2. Filter upper body categories only
-curl -X GET "https://hykxapp.com/api/v1/workouts/categories/?region=upper_body"
+curl -X GET "https://api.hykxapp.com/api/workouts/categories/?region=upper_body"
 
 # 3. Filter lower body categories
-curl -X GET "https://hykxapp.com/api/v1/workouts/categories/?region=lower_body"
+curl -X GET "https://api.hykxapp.com/api/workouts/categories/?region=lower_body"
 ```
 
 ### Sample Response (200 OK)
@@ -289,7 +288,7 @@ Lists active workouts with filtering, keyword search, and pagination.
 
 ### Endpoint
 ```http
-GET /api/v1/workouts/
+GET /api/fittrack/workouts/
 ```
 *Also accessible at: `GET /api/workouts/`*
 
@@ -307,7 +306,7 @@ GET /api/v1/workouts/
 
 ### Sample Request
 ```bash
-curl -X GET "https://hykxapp.com/api/v1/workouts/?category=shoulders&difficulty=beginner&page=1&page_size=10"
+curl -X GET "https://api.hykxapp.com/api/fittrack/workouts/?category=shoulders&difficulty=beginner&page=1&page_size=10"
 ```
 
 ### Sample Response (200 OK)
@@ -317,7 +316,7 @@ curl -X GET "https://hykxapp.com/api/v1/workouts/?category=shoulders&difficulty=
   "page": 1,
   "page_size": 10,
   "total_pages": 2,
-  "next": "https://hykxapp.com/api/v1/workouts/?category=shoulders&difficulty=beginner&page=2&page_size=10",
+  "next": "https://api.hykxapp.com/api/fittrack/workouts/?category=shoulders&difficulty=beginner&page=2&page_size=10",
   "previous": null,
   "results": [
     {
@@ -362,12 +361,12 @@ Fetches complete exercise details including ordered steps, equipment list, targe
 
 ### Endpoint
 ```http
-GET /api/v1/workouts/{id_or_slug}/
+GET /api/fittrack/workouts/{id_or_slug}/
 ```
 
 ### Sample Request
 ```bash
-curl -X GET "https://hykxapp.com/api/v1/workouts/14/"
+curl -X GET "https://api.hykxapp.com/api/fittrack/workouts/14/"
 ```
 
 ### Sample Response (200 OK)
@@ -456,7 +455,7 @@ Uploads an equipment photo captured by the user's mobile camera, runs Gemini Vis
 
 ### Endpoint
 ```http
-POST /api/v1/equipment/scan/
+POST /api/equipment/scan/
 ```
 *Also accessible at: `POST /api/scan/`*
 
@@ -469,7 +468,7 @@ POST /api/v1/equipment/scan/
 
 ### Sample Request
 ```bash
-curl -X POST "https://hykxapp.com/api/v1/equipment/scan/" \
+curl -X POST "https://api.hykxapp.com/api/equipment/scan/" \
      -H "Authorization: Bearer <your_access_token>" \
      -F "image=@/path/to/gym_machine.jpg"
 ```
@@ -539,7 +538,7 @@ Records workout execution, sets/reps lifted, updates streaks, and checks persona
 
 ### Endpoint
 ```http
-POST /api/v1/workouts/{id}/complete/
+POST /api/workouts/{id}/complete/
 ```
 *Also accessible at: `POST /api/workouts/{id}/complete/`*
 
@@ -601,7 +600,7 @@ Retrieves the authenticated user's completion history with summary metrics and s
 
 ### Endpoint
 ```http
-GET /api/v1/progress/history/
+GET /api/progress/history/
 ```
 *Also accessible at: `GET /api/progress/history/`*
 
@@ -625,7 +624,7 @@ GET /api/v1/progress/history/
   "page": 1,
   "page_size": 10,
   "total_pages": 2,
-  "next": "https://hykxapp.com/api/v1/progress/history/?page=2&page_size=10",
+  "next": "https://api.hykxapp.com/api/progress/history/?page=2&page_size=10",
   "previous": null,
   "results": [
     {
@@ -656,7 +655,7 @@ Retrieves volume chart data, personal records, and metrics over timeframes (`1w`
 
 ### Endpoint
 ```http
-GET /api/v1/progress/?period=1m
+GET /api/progress/?period=1m
 ```
 *Also accessible at: `GET /api/progress/?period=1m`*
 
@@ -733,7 +732,7 @@ Retrieves statistics specifically for today (or any custom date range) using `st
 
 ### Endpoint
 ```http
-GET /api/v1/progress/?start_date=2026-10-20&end_date=2026-10-20
+GET /api/progress/?start_date=2026-10-20&end_date=2026-10-20
 ```
 *Also accessible at: `GET /api/progress/?start_date=2026-10-20&end_date=2026-10-20` or `GET /api/progress/?period=today`*
 

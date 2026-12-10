@@ -4,6 +4,9 @@ import xml.etree.ElementTree as ET
 from django.core.management.base import BaseCommand
 from django.conf import settings
 
+
+#path of the files 
+
 from workout.models import (
     Category,
     Equipment,

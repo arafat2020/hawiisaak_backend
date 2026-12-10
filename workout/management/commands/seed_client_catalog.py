@@ -342,19 +342,83 @@ class Command(BaseCommand):
                     description=f'Return with control to the starting position and complete {sets_val} sets of {reps_val} reps.',
                 )
 
-        # 4. Audit & fix body_region + image_url for ALL existing workouts in DB
-        lower_keywords = ('squat', 'lunge', 'leg press', 'leg extension', 'leg curl', 'calf', 'calves', 'glute', 'hip thrust', 'hip lift', 'hamstring', 'quad', 'deadlift')
-        core_keywords = ('plank', 'crunch', 'sit-up', 'sit up', 'abdominal', 'oblique', 'heel touch', 'superman', 'back raise', 'core')
+        # 4. Audit & fix body_region, category, target_muscles, and image_url for ALL existing workouts in DB
+        core_keywords = (
+            'plank', 'crunch', 'sit-up', 'sit up', 'abdominal', 'oblique',
+            'heel touch', 'superman', 'back raise', 'core', 'mountain climber',
+            'cat-cow', 'cobra pose',
+        )
+        lower_keywords = (
+            'squat', 'lunge', 'leg press', 'leg extension', 'leg curl',
+            'calf', 'calves', 'glute', 'hip thrust', 'hip lift', 'hip opener',
+            'hamstring', 'quad', 'deadlift', 'warrior ii', 'pigeon pose',
+            'forward fold', 'forward bend', 'greatest stretch',
+        )
+        shoulders_keywords = ('shoulder', 'delt', 'arnold', 'front raise', 'external rotation', 'arm circles', 'downward-facing dog')
+        chest_keywords = ('chest', 'bench press', 'push-up', 'push up', 'pectoralis', 'bodyweight burn')
+        back_keywords = ('pull-up', 'pull up', 'pulldown', 'row', 'lat ', 'rhomboid', 'yoga', 'mobility', "child's pose", 'savasana')
+        arms_keywords = ('curl', 'tricep', 'bicep', 'dip', 'arm')
+
+        legacy_target_muscles = {
+            '5 min bodyweight burn': ['Chest', 'Core', 'Full Body'],
+            '20-min yoga restoreative class': ['Back', 'Shoulders', 'Hips'],
+            '5 sets squats': ['Quads', 'Glutes', 'Hamstrings'],
+            '5 min morning mobility': ['Back', 'Shoulders', 'Hips'],
+            'squat jump': ['Quads', 'Glutes', 'Calves'],
+            'push-up': ['Chest', 'Pectoralis', 'Triceps'],
+            'mountain climber tempo': ['Core', 'Abdominals', 'Hip Flexors'],
+            'mountain climber': ['Core', 'Abdominals', 'Hip Flexors'],
+            'glute bridge': ['Glutes', 'Hamstrings'],
+            'plank hold': ['Core', 'Abdominals'],
+            "child's pose": ['Back', 'Shoulders', 'Hips'],
+            'cat-cow stretch': ['Core', 'Lower Back', 'Spine'],
+            'downward-facing dog': ['Shoulders', 'Back', 'Hamstrings'],
+            'warrior ii': ['Quads', 'Glutes', 'Hips'],
+            'cobra pose': ['Core', 'Abdominals', 'Lower Back'],
+            'pigeon pose': ['Hips', 'Glutes'],
+            'seated forward fold': ['Hamstrings', 'Lower Back'],
+            'savasana': ['Back', 'Full Body'],
+            'bodyweight air squats': ['Quads', 'Glutes', 'Hamstrings'],
+            'sumo squats': ['Quads', 'Adductors', 'Glutes'],
+            'squat pulse': ['Quads', 'Glutes'],
+            'isometric squat hold': ['Quads', 'Glutes'],
+            'jump squats': ['Quads', 'Glutes', 'Calves'],
+            'arm circles & overhead reach': ['Shoulders', 'Arms'],
+            'dynamic hip openers': ['Hips', 'Glutes', 'Adductors'],
+            'standing forward bend to reach': ['Hamstrings', 'Calves', 'Lower Back'],
+            "world's greatest stretch": ['Hips', 'Hamstrings', 'Thoracic Spine'],
+        }
+
+        anatomical_names = {'Shoulders', 'Chest', 'Back', 'Arms', 'Legs', 'Core'}
 
         for w in Workout.objects.select_related('category').all():
             t_low = w.title.lower()
+            if not w.target_muscles:
+                for key, muscles in legacy_target_muscles.items():
+                    if key in t_low:
+                        w.target_muscles = muscles
+                        break
+
             m_low = ' '.join(w.target_muscles or []).lower()
-            if any(k in t_low or k in m_low for k in core_keywords):
+            combined = f'{t_low} {m_low}'
+
+            if any(k in combined for k in core_keywords):
                 if not w.category or w.category.body_region != 'core':
                     w.category = cat_map['Core']
-            elif any(k in t_low or k in m_low for k in lower_keywords):
+            elif any(k in combined for k in lower_keywords):
                 if not w.category or w.category.body_region != 'lower_body':
                     w.category = cat_map['Legs']
+            elif not w.category or w.category.name not in anatomical_names:
+                if any(k in combined for k in shoulders_keywords):
+                    w.category = cat_map['Shoulders']
+                elif any(k in combined for k in chest_keywords):
+                    w.category = cat_map['Chest']
+                elif any(k in combined for k in back_keywords):
+                    w.category = cat_map['Back']
+                elif any(k in combined for k in arms_keywords):
+                    w.category = cat_map['Arms']
+                else:
+                    w.category = cat_map['Back']
 
             region = w.category.body_region if w.category else 'upper_body'
             if not w.image_url:

@@ -302,6 +302,35 @@ class FitTrackFeatureTests(APITestCase):
         self.assertEqual(response.data['count'], 0)
         self.assertEqual(len(response.data['results']), 0)
 
+    def test_unversioned_workout_list_body_region_pagination_and_sorting(self):
+        self.client.force_authenticate(user=self.user1)
+
+        # Core filter with pagination
+        res_core = self.client.get(f"{reverse('workout-list')}?body_region=core&page=1&page_size=50")
+        self.assertEqual(res_core.status_code, status.HTTP_200_OK)
+        self.assertIn('results', res_core.data)
+        self.assertTrue(len(res_core.data['results']) >= 1)
+        self.assertTrue(all(item['body_region'] == 'core' for item in res_core.data['results']))
+
+        # Unfiltered paginated response should be sorted by (body_region, category.name, -id)
+        res_all = self.client.get(f"{reverse('workout-list')}?page=1&page_size=50")
+        self.assertEqual(res_all.status_code, status.HTTP_200_OK)
+        sort_keys = [
+            (item['body_region'], item['category']['name'])
+            for item in res_all.data['results']
+        ]
+        self.assertEqual(sort_keys, sorted(sort_keys))
+
+        # Invalid body_region returns 400
+        res_bad = self.client.get(f"{reverse('workout-list')}?body_region=space&page=1&page_size=50")
+        self.assertEqual(res_bad.status_code, status.HTTP_400_BAD_REQUEST)
+
+        # Unpaginated call keeps plain list contract
+        res_plain = self.client.get(f"{reverse('workout-list')}?body_region=lower_body")
+        self.assertEqual(res_plain.status_code, status.HTTP_200_OK)
+        self.assertIsInstance(res_plain.data, list)
+        self.assertTrue(all(item['body_region'] == 'lower_body' for item in res_plain.data))
+
     # ------------------------------------------------------------------------
     # Feature D: Workout Details Tests
     # ------------------------------------------------------------------------

@@ -564,52 +564,145 @@ class EquipmentDetailView(APIView):
 # ─── Workout (Admin CRUD + User List/Detail) ──────────────────────────────────
 
 class WorkoutListView(APIView):
-    """User: list workouts filtered by flag (home/gym), category, or dashboard tab."""
+    """User: list workouts filtered by body_region, flag (home/gym), category, equipment, level, search, or tab."""
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
         parameters=[
+            OpenApiParameter('body_region', str, description='all / upper_body / lower_body / core'),
+            OpenApiParameter('region', str, description='Alias for body_region'),
             OpenApiParameter('flag', str, description='home or gym'),
-            OpenApiParameter('category', int, description='Category ID'),
+            OpenApiParameter('category', str, description='Category ID, slug, or name'),
             OpenApiParameter('equipment', int, description='Equipment ID'),
             OpenApiParameter('level', str, description='beginner / intermediate / hard'),
+            OpenApiParameter('difficulty', str, description='Alias for level'),
             OpenApiParameter('search', str, description='Search query'),
             OpenApiParameter('tab', str, description='trending / for_you / warm_up / perfect_for_home'),
+            OpenApiParameter('page', int, description='1-based page number (enables paginated response)'),
+            OpenApiParameter('page_size', int, description='Items per page (1-100, enables paginated response)'),
         ],
         responses={200: WorkoutListSerializer(many=True)}
     )
     def get(self, request, pk=None):
-        qs = Workout.objects.filter(is_active=True)
+        qs = Workout.objects.filter(is_active=True).select_related('category').prefetch_related('equipment', 'steps', 'bookmarks')
         flag = request.query_params.get('flag')
         category = request.query_params.get('category')
+        region_param = request.query_params.get('body_region') or request.query_params.get('region')
         equipment = request.query_params.get('equipment') or pk
-        level = request.query_params.get('level')
-        search = request.query_params.get('search')
+        level = request.query_params.get('level') or request.query_params.get('difficulty')
+        search = request.query_params.get('search') or request.query_params.get('q')
         tab = request.query_params.get('tab')
 
         if flag:
             qs = qs.filter(flag=flag)
+
         if category:
-            qs = qs.filter(category_id=category)
+            cat_clean = category.strip()
+            if cat_clean.isdigit():
+                qs = qs.filter(category_id=int(cat_clean))
+            else:
+                qs = qs.filter(Q(category__slug__iexact=cat_clean) | Q(category__name__iexact=cat_clean))
+
+        if region_param:
+            region_clean = region_param.lower().strip()
+            allowed_regions = {'all', 'upper_body', 'lower_body', 'core'}
+            if region_clean not in allowed_regions:
+                return Response(
+                    {'detail': f"Invalid body region '{region_param}'. Allowed options: {', '.join(sorted(allowed_regions))}."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            if region_clean != 'all':
+                qs = qs.filter(category__body_region=region_clean)
+
         if equipment:
-            qs = qs.filter(equipment__id=equipment)
+            eq_clean = str(equipment).strip()
+            if eq_clean.isdigit():
+                qs = qs.filter(equipment__id=int(eq_clean))
+            else:
+                qs = qs.filter(Q(equipment__title__icontains=eq_clean) | Q(equipment__category__name__icontains=eq_clean))
+
         if level:
-            qs = qs.filter(level=level)
+            level_clean = level.lower().strip()
+            level_map = {
+                'beginner': 'beginner',
+                'intermediate': 'intermediate',
+                'hard': 'hard',
+                'advanced': 'hard',
+            }
+            if level_clean not in level_map:
+                return Response(
+                    {'detail': f"Invalid difficulty '{level}'. Allowed options: beginner, intermediate, hard, advanced."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            qs = qs.filter(level=level_map[level_clean])
+
         if search:
-            qs = qs.filter(Q(title__icontains=search) | Q(steps__description__icontains=search)).distinct()
+            q = search.strip()
+            qs = qs.filter(
+                Q(title__icontains=q) |
+                Q(steps__description__icontains=q) |
+                Q(target_muscles__icontains=q)
+            ).distinct()
 
         if tab == 'trending':
             qs = qs.annotate(
                 popularity=Count('logs', distinct=True) + Count('bookmarks', distinct=True)
             ).order_by('-popularity', '-id')
-        elif tab == 'for_you':
-            bookmarked_ids = list(WorkoutBookmark.objects.filter(user=request.user).values_list('workout_id', flat=True))
-            if bookmarked_ids:
-                qs = qs.filter(id__in=bookmarked_ids)
-        elif tab == 'warm_up':
-            qs = qs.filter(level='beginner')
-        elif tab == 'perfect_for_home':
-            qs = qs.filter(flag='home')
+        else:
+            if tab == 'for_you':
+                bookmarked_ids = list(WorkoutBookmark.objects.filter(user=request.user).values_list('workout_id', flat=True))
+                if bookmarked_ids:
+                    qs = qs.filter(id__in=bookmarked_ids)
+            elif tab == 'warm_up':
+                qs = qs.filter(level='beginner')
+            elif tab == 'perfect_for_home':
+                qs = qs.filter(flag='home')
+
+            qs = qs.order_by('category__body_region', 'category__name', '-id')
+
+        if 'page' in request.query_params or 'page_size' in request.query_params:
+            page_str = request.query_params.get('page', '1')
+            page_size_str = request.query_params.get('page_size', '10')
+
+            try:
+                page = int(page_str)
+                if page < 1:
+                    raise ValueError()
+            except ValueError:
+                return Response({'detail': f"Invalid page number '{page_str}'. Must be a positive integer."}, status=status.HTTP_400_BAD_REQUEST)
+
+            try:
+                page_size = int(page_size_str)
+                if page_size < 1 or page_size > 100:
+                    raise ValueError()
+            except ValueError:
+                return Response({'detail': f"Invalid page_size '{page_size_str}'. Must be an integer between 1 and 100."}, status=status.HTTP_400_BAD_REQUEST)
+
+            total_count = qs.count()
+            total_pages = (total_count + page_size - 1) // page_size if total_count > 0 else 1
+            offset = (page - 1) * page_size
+            results_qs = qs[offset:offset + page_size]
+
+            serializer = FitTrackWorkoutListSerializer(results_qs, many=True, context={'request': request})
+            base_url = request.build_absolute_uri(request.path)
+            query_dict = request.GET.copy()
+
+            def make_page_url(p):
+                if p < 1 or p > total_pages:
+                    return None
+                query_dict['page'] = p
+                query_dict['page_size'] = page_size
+                return f"{base_url}?{query_dict.urlencode()}"
+
+            return Response({
+                'count': total_count,
+                'page': page,
+                'page_size': page_size,
+                'total_pages': total_pages,
+                'next': make_page_url(page + 1) if page < total_pages else None,
+                'previous': make_page_url(page - 1) if page > 1 else None,
+                'results': serializer.data,
+            }, status=status.HTTP_200_OK)
 
         return Response(WorkoutListSerializer(qs, many=True, context={'request': request}).data)
 
@@ -2746,8 +2839,8 @@ class FitTrackWorkoutListView(APIView):
                 Q(target_muscles__icontains=q)
             ).distinct()
 
-        # Ordering
-        qs = qs.order_by('-id')
+        # Ordering: deterministic body_region -> category -> newest
+        qs = qs.order_by('category__body_region', 'category__name', '-id')
 
         # Pagination validation
         page_str = request.query_params.get('page', '1')

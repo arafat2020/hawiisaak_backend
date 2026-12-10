@@ -7,7 +7,8 @@ from django.utils import timezone
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework import status
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.permissions import IsAdminUser, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
+from .permissions import CanAccessAdminAPI
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -36,7 +37,7 @@ class StandardPagination(PageNumberPagination):
 # ─── Admin Dashboard ──────────────────────────────────────────────────────────
 
 class AdminDashboardView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     @extend_schema(responses={200: AdminDashboardSerializer})
     def get(self, request):
@@ -138,7 +139,7 @@ class AdminDashboardView(APIView):
 # ─── Users ────────────────────────────────────────────────────────────────────
 
 class AdminUserListView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     @extend_schema(
         parameters=[
@@ -208,7 +209,7 @@ class AdminUserListView(APIView):
 # ─── Equipment ────────────────────────────────────────────────────────────────
 
 class AdminEquipmentListView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     @extend_schema(
         parameters=[
@@ -252,7 +253,7 @@ class AdminEquipmentListView(APIView):
 # ─── Workouts & Exercises ─────────────────────────────────────────────────────
 
 class AdminWorkoutListView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     @extend_schema(
         parameters=[
@@ -300,7 +301,7 @@ class AdminWorkoutListView(APIView):
 # ─── Scan Activity ────────────────────────────────────────────────────────────
 
 class AdminScanVolumeView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     @extend_schema(responses={200: ScanVolumeSerializer})
     def get(self, request):
@@ -317,7 +318,7 @@ class AdminScanVolumeView(APIView):
 
 
 class AdminScanLogListView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     @extend_schema(
         parameters=[
@@ -370,7 +371,7 @@ class SupportTicketCreateView(APIView):
 
 
 class SupportTicketListView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     @extend_schema(
         parameters=[
@@ -402,7 +403,7 @@ class SupportTicketListView(APIView):
 
 
 class SupportTicketDetailView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     def get_object(self, pk):
         try:
@@ -424,7 +425,7 @@ class SupportTicketDetailView(APIView):
 # ─── Subscription ─────────────────────────────────────────────────────────────
 
 class SubscriptionListCreateView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     @extend_schema(responses={200: SubscriptionSerializer(many=True)})
     def get(self, request):
@@ -439,7 +440,7 @@ class SubscriptionListCreateView(APIView):
 
 
 class SubscriptionDetailView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     def get_object(self, pk):
         try:
@@ -473,7 +474,7 @@ class SubscriptionDetailView(APIView):
 # ─── App Settings ─────────────────────────────────────────────────────────────
 
 class AppSettingsView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     @extend_schema(responses={200: AppSettingsSerializer})
     def get(self, request):
@@ -517,7 +518,7 @@ def is_last_active_superadmin(member, next_role=None, next_is_active=None):
 
 
 class AdminTeamListView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     @extend_schema(responses={200: AdminTeamMemberSerializer(many=True)})
     def get(self, request):
@@ -535,7 +536,7 @@ class AdminTeamListView(APIView):
 
 
 class AdminTeamDetailView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     def get_object(self, pk):
         try:
@@ -582,7 +583,7 @@ class AdminTeamDetailView(APIView):
 # ─── Admin Notifications ──────────────────────────────────────────────────────
 
 class AdminNotificationListView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     @extend_schema(
         parameters=[
@@ -624,7 +625,7 @@ class AdminNotificationListView(APIView):
 
 
 class AdminNotificationMarkReadView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     @extend_schema(responses={200: AdminNotificationSerializer})
     def patch(self, request, pk):
@@ -647,7 +648,7 @@ class AdminNotificationMarkReadView(APIView):
 
 
 class AdminNotificationMarkAllReadView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     def post(self, request):
         ensure_admin_notification_receipts(request.user)
@@ -661,7 +662,7 @@ class AdminNotificationMarkAllReadView(APIView):
 
 
 class AdminNotificationDetailView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     def delete(self, request, pk):
         ensure_admin_notification_receipts(request.user)

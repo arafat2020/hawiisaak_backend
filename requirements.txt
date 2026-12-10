@@ -19,3 +19,4 @@ PyJWT==2.10.1
 cryptography==44.0.3
 stripe>=15.0.0
 xlrd>=2.0.1
+django-unfold==0.110.1

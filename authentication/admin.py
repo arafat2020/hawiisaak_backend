@@ -1,9 +1,12 @@
 from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from unfold.admin import ModelAdmin
+from django.contrib.auth.admin import GroupAdmin as BaseGroupAdmin, UserAdmin as BaseUserAdmin
+from django.contrib.auth.models import Group
+from unfold.forms import AdminPasswordChangeForm
 from django.urls import reverse
 from django.utils.html import format_html
 from django import forms
-from .models import User, OTPCode, UserUnits, UserProfile, UserWorkoutProfile, is_raw_password
+from .models import User, UserUnits, UserProfile, UserWorkoutProfile, is_raw_password
 
 
 class UserChangeForm(forms.ModelForm):
@@ -94,21 +97,22 @@ class UserCreationForm(forms.ModelForm):
 
 
 @admin.register(User)
-class UserAdmin(BaseUserAdmin):
+class UserAdmin(BaseUserAdmin, ModelAdmin):
     form = UserChangeForm
     add_form = UserCreationForm
+    change_password_form = AdminPasswordChangeForm
     change_user_password_template = "admin/auth/user/change_password.html"
     list_display = ['email', 'username', 'get_role', 'is_verified', 'is_active', 'password_change_action', 'created_at']
     list_filter = ['is_staff', 'is_active', 'is_verified']
     ordering = ['-created_at']
     search_fields = ['email', 'username']
-    filter_horizontal = ()
+    filter_horizontal = ('groups',)
     actions = ['make_admin', 'make_user']
 
     fieldsets = (
         (None, {'fields': ('email', 'password')}),
         ('Info', {'fields': ('username', 'gender', 'date_of_birth')}),
-        ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser', 'is_verified')}),
+        ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser', 'is_verified', 'groups')}),
         ('Dates', {'fields': ('created_at',)}),
     )
     add_fieldsets = (
@@ -119,9 +123,57 @@ class UserAdmin(BaseUserAdmin):
     )
     readonly_fields = ['created_at']
 
+    def get_queryset(self, request):
+        users = super().get_queryset(request).prefetch_related('groups')
+        if not request.user.is_superuser:
+            return users.filter(is_staff=False, is_superuser=False)
+        return users
+
+    def get_list_display(self, request):
+        if request.user.is_superuser:
+            return super().get_list_display(request)
+        return ('email', 'username', 'is_verified', 'is_active', 'created_at')
+
+    def get_list_filter(self, request):
+        if request.user.is_superuser:
+            return super().get_list_filter(request)
+        return ('is_active', 'is_verified')
+
+    def get_fieldsets(self, request, obj=None):
+        if request.user.is_superuser:
+            return super().get_fieldsets(request, obj)
+        return ((None, {'fields': ('email', 'username', 'is_active', 'is_verified', 'created_at')}),)
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def changeform_view(self, request, object_id=None, form_url='', extra_context=None):
+        context = dict(extra_context or {})
+        if object_id is not None and self.has_view_permission(request):
+            member = self.get_object(request, object_id)
+            if member is not None and not member.is_staff and not member.is_superuser:
+                context['member_overview'] = True
+                context['membership'] = getattr(member, 'subscription', None)
+                context['recent_workouts'] = member.workout_logs.select_related('workout')[:5]
+                if request.user.has_perm('dashboard.view_supportticket'):
+                    context['recent_tickets'] = member.tickets.all()[:5]
+                if request.user.has_perm('dashboard.view_scanlog'):
+                    context['recent_scans'] = member.scan_logs.all()[:5]
+        return super().changeform_view(request, object_id, form_url, context)
+
     @admin.display(description='Role')
     def get_role(self, obj):
-        return 'Admin' if obj.is_staff else 'User'
+        if obj.is_superuser:
+            return 'Superuser'
+        if obj.is_staff:
+            return ', '.join(group.name for group in obj.groups.all()) or 'Staff'
+        return 'Member'
 
     @admin.display(description='Password')
     def password_change_action(self, obj):
@@ -137,30 +189,52 @@ class UserAdmin(BaseUserAdmin):
             obj.set_password(raw_password)
         super().save_model(request, obj, form, change)
 
-    @admin.action(description='Set selected users → Admin')
+    @admin.action(description='Grant staff sign-in', permissions=['change'])
     def make_admin(self, request, queryset):
-        queryset.update(is_staff=True)
+        for user in queryset.exclude(is_staff=True):
+            user.is_staff = True
+            user.save(update_fields=['is_staff'])
+            self.log_change(request, user, 'Granted staff sign-in')
 
-    @admin.action(description='Set selected users → User')
+    @admin.action(description='Revoke staff sign-in', permissions=['change'])
     def make_user(self, request, queryset):
-        queryset.update(is_staff=False)
+        for user in queryset.filter(is_staff=True, is_superuser=False):
+            user.is_staff = False
+            user.save(update_fields=['is_staff'])
+            self.log_change(request, user, 'Revoked staff sign-in')
 
 
-@admin.register(OTPCode)
-class OTPCodeAdmin(admin.ModelAdmin):
-    list_display = ['user', 'purpose', 'is_used', 'created_at']
+admin.site.unregister(Group)
+
+
+@admin.register(Group)
+class GroupAdmin(BaseGroupAdmin, ModelAdmin):
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
 
 
 @admin.register(UserUnits)
-class UserUnitsAdmin(admin.ModelAdmin):
+class UserUnitsAdmin(ModelAdmin):
     list_display = ['user', 'weight', 'distance', 'body_measurements']
 
 
 @admin.register(UserProfile)
-class UserProfileAdmin(admin.ModelAdmin):
+class UserProfileAdmin(ModelAdmin):
     list_display = ['user', 'name', 'is_private']
 
 
 @admin.register(UserWorkoutProfile)
-class UserWorkoutProfileAdmin(admin.ModelAdmin):
+class UserWorkoutProfileAdmin(ModelAdmin):
     list_display = ['user', 'goal', 'level', 'location', 'workout_days', 'session_duration']

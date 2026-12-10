@@ -10,7 +10,8 @@ from django.db.models import Q, Count
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, OpenApiResponse, OpenApiParameter
 from rest_framework import status
-from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from dashboard.permissions import CanAccessAdminAPI, can_access_admin_api
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -436,7 +437,7 @@ class DashboardView(APIView):
 class CategoryListCreateView(APIView):
 
     def get_permissions(self):
-        return [IsAuthenticated()] if self.request.method == 'GET' else [IsAdminUser()]
+        return [IsAuthenticated()] if self.request.method == 'GET' else [CanAccessAdminAPI()]
 
     @extend_schema(responses={200: CategorySerializer(many=True)})
     def get(self, request):
@@ -453,7 +454,7 @@ class CategoryListCreateView(APIView):
 class CategoryDetailView(APIView):
 
     def get_permissions(self):
-        return [IsAuthenticated()] if self.request.method == 'GET' else [IsAdminUser()]
+        return [IsAuthenticated()] if self.request.method == 'GET' else [CanAccessAdminAPI()]
 
     def get_object(self, pk):
         try:
@@ -492,7 +493,7 @@ class CategoryDetailView(APIView):
 class EquipmentListCreateView(APIView):
 
     def get_permissions(self):
-        return [IsAuthenticated()] if self.request.method == 'GET' else [IsAdminUser()]
+        return [IsAuthenticated()] if self.request.method == 'GET' else [CanAccessAdminAPI()]
 
     @extend_schema(
         parameters=[
@@ -527,7 +528,7 @@ class EquipmentListCreateView(APIView):
 class EquipmentDetailView(APIView):
 
     def get_permissions(self):
-        return [IsAuthenticated()] if self.request.method == 'GET' else [IsAdminUser()]
+        return [IsAuthenticated()] if self.request.method == 'GET' else [CanAccessAdminAPI()]
 
     def get_object(self, pk):
         try:
@@ -869,7 +870,7 @@ class ScanWorkoutDetailView(APIView):
 
 class WorkoutAdminListCreateView(APIView):
     """Admin: create workout."""
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     @extend_schema(responses={200: WorkoutAdminSerializer(many=True)})
     def get(self, request):
@@ -885,7 +886,7 @@ class WorkoutAdminListCreateView(APIView):
 
 class WorkoutAdminDetailView(APIView):
     """Admin: update / delete workout."""
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     def get_object(self, pk):
         try:
@@ -1404,7 +1405,7 @@ class EquipmentScanSelectView(APIView):
 
         scan_log = ScanLog.objects.filter(pk=scan_id).first()
         if scan_log:
-            if scan_log.user and scan_log.user != request.user and not request.user.is_staff:
+            if scan_log.user and scan_log.user != request.user and not can_access_admin_api(request.user):
                 return Response({'detail': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
             scan_log.selected_equipment = equipment
             scan_log.equipment = equipment
@@ -2164,7 +2165,7 @@ class WorkoutPlanCompleteView(APIView):
 
 
 class WorkoutPlanAdminListCreateView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     @extend_schema(responses={200: WorkoutPlanAdminSerializer(many=True)})
     def get(self, request):
@@ -2179,7 +2180,7 @@ class WorkoutPlanAdminListCreateView(APIView):
 
 
 class WorkoutPlanAdminDetailView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanAccessAdminAPI]
 
     def get_object(self, pk):
         try:

@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.mail import send_mail
 from django.conf import settings
+from dashboard.permissions import can_access_admin_api
 from django.utils import timezone
 from django.db import transaction
 
@@ -55,7 +56,7 @@ def get_tokens(user):
 
 
 def get_admin_role(user):
-    if not user.is_staff:
+    if not can_access_admin_api(user):
         return None
     profile = getattr(user, 'admin_profile', None)
     if profile and profile.is_active:
@@ -132,7 +133,7 @@ class VerifyEmailView(APIView):
         return Response({
             **tokens,
             'username': user.username,
-            'role': 'admin' if user.is_staff else 'user',
+            'role': 'admin' if can_access_admin_api(user) else 'user',
             'admin_role': get_admin_role(user),
         })
 
@@ -242,7 +243,7 @@ class LoginView(APIView):
         return Response({
             **tokens,
             'username': user.username,
-            'role': 'admin' if user.is_staff else 'user',
+            'role': 'admin' if can_access_admin_api(user) else 'user',
             'admin_role': get_admin_role(user),
         })
 
@@ -313,7 +314,7 @@ def _authenticate_or_create_social_user(email, full_name=''):
     return {
         **tokens,
         'username': user.username,
-        'role': 'admin' if user.is_staff else 'user',
+        'role': 'admin' if can_access_admin_api(user) else 'user',
         'created': created,
         'user_id': user.id,
         'email': user.email,

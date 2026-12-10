@@ -5,6 +5,7 @@ import json
 from PIL import Image
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -1045,6 +1046,7 @@ class AdminContentEditingTests(APITestCase):
             is_verified=True,
             is_staff=True,
         )
+        self.admin.groups.add(Group.objects.get(name='HYKX Legacy API'))
         self.client.force_authenticate(user=self.admin)
         self.category = Category.objects.create(name='Machines')
         self.equipment = Equipment.objects.create(

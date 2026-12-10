@@ -141,7 +141,7 @@ class FitTrackFeatureTests(APITestCase):
     # Feature A: Home Screen Tests
     # ------------------------------------------------------------------------
     def test_home_screen_unauthenticated(self):
-        url = reverse('v1-home')
+        url = reverse('fittrack-home')
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.data
@@ -151,7 +151,10 @@ class FitTrackFeatureTests(APITestCase):
         self.assertIn('user_stats', data)
         self.assertEqual(data['user_stats']['streak_days'], 0)
         self.assertIn('quick_actions', data)
-        self.assertTrue(len(data['quick_actions']) >= 3)
+        self.assertEqual(
+            [action['action_url'] for action in data['quick_actions']],
+            ['/api/equipment/scan/', '/api/fittrack/workouts/', '/api/progress/'],
+        )
         self.assertIn('body_regions', data)
         self.assertIn('categories', data)
         self.assertIn('featured_workouts', data)
@@ -169,7 +172,7 @@ class FitTrackFeatureTests(APITestCase):
             calories_burned=180
         )
 
-        url = reverse('v1-home')
+        url = reverse('fittrack-home')
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.data
@@ -185,7 +188,7 @@ class FitTrackFeatureTests(APITestCase):
     # Feature B: Categories & Body Part Filters Tests
     # ------------------------------------------------------------------------
     def test_category_listing_all(self):
-        url = reverse('v1-workout-categories')
+        url = reverse('fittrack-workout-categories')
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.data
@@ -201,28 +204,28 @@ class FitTrackFeatureTests(APITestCase):
         self.assertGreaterEqual(shoulders['workout_count'], 1)
 
     def test_category_filter_upper_body(self):
-        url = f"{reverse('v1-workout-categories')}?region=upper_body"
+        url = f"{reverse('fittrack-workout-categories')}?region=upper_body"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         for cat in response.data:
             self.assertEqual(cat['body_region'], 'upper_body')
 
     def test_category_filter_lower_body(self):
-        url = f"{reverse('v1-workout-categories')}?region=lower_body"
+        url = f"{reverse('fittrack-workout-categories')}?region=lower_body"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         for cat in response.data:
             self.assertEqual(cat['body_region'], 'lower_body')
 
     def test_category_filter_core(self):
-        url = f"{reverse('v1-workout-categories')}?region=core"
+        url = f"{reverse('fittrack-workout-categories')}?region=core"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         for cat in response.data:
             self.assertEqual(cat['body_region'], 'core')
 
     def test_category_filter_invalid_region(self):
-        url = f"{reverse('v1-workout-categories')}?region=invalid_region"
+        url = f"{reverse('fittrack-workout-categories')}?region=invalid_region"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('Invalid region', response.data['detail'])
@@ -231,7 +234,7 @@ class FitTrackFeatureTests(APITestCase):
     # Feature C: Workout Listing & Filtering Tests
     # ------------------------------------------------------------------------
     def test_workout_list_pagination(self):
-        url = f"{reverse('v1-workout-list')}?page=1&page_size=2"
+        url = f"{reverse('fittrack-workout-list')}?page=1&page_size=2"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.data
@@ -243,14 +246,14 @@ class FitTrackFeatureTests(APITestCase):
         self.assertIsNotNone(data['next'])
 
     def test_workout_list_filter_category_slug(self):
-        url = f"{reverse('v1-workout-list')}?category=shoulders"
+        url = f"{reverse('fittrack-workout-list')}?category=shoulders"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         for item in response.data['results']:
             self.assertEqual(item['category']['slug'], 'shoulders')
 
     def test_workout_list_filter_body_region(self):
-        url = f"{reverse('v1-workout-list')}?body_region=lower_body"
+        url = f"{reverse('fittrack-workout-list')}?body_region=lower_body"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(len(response.data['results']) >= 1)
@@ -258,21 +261,21 @@ class FitTrackFeatureTests(APITestCase):
             self.assertEqual(item['body_region'], 'lower_body')
 
     def test_workout_list_filter_difficulty(self):
-        url = f"{reverse('v1-workout-list')}?difficulty=beginner"
+        url = f"{reverse('fittrack-workout-list')}?difficulty=beginner"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         for item in response.data['results']:
             self.assertEqual(item['difficulty'], 'beginner')
 
     def test_workout_list_filter_difficulty_advanced_mapping(self):
-        url = f"{reverse('v1-workout-list')}?difficulty=advanced"
+        url = f"{reverse('fittrack-workout-list')}?difficulty=advanced"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         for item in response.data['results']:
             self.assertEqual(item['level'], 'hard')
 
     def test_workout_list_search(self):
-        url = f"{reverse('v1-workout-list')}?search=Shoulder"
+        url = f"{reverse('fittrack-workout-list')}?search=Shoulder"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(len(response.data['results']) >= 1)
@@ -280,23 +283,23 @@ class FitTrackFeatureTests(APITestCase):
 
     def test_workout_list_invalid_params(self):
         # Invalid page
-        res1 = self.client.get(f"{reverse('v1-workout-list')}?page=abc")
+        res1 = self.client.get(f"{reverse('fittrack-workout-list')}?page=abc")
         self.assertEqual(res1.status_code, status.HTTP_400_BAD_REQUEST)
 
         # Invalid page_size
-        res2 = self.client.get(f"{reverse('v1-workout-list')}?page_size=500")
+        res2 = self.client.get(f"{reverse('fittrack-workout-list')}?page_size=500")
         self.assertEqual(res2.status_code, status.HTTP_400_BAD_REQUEST)
 
         # Invalid difficulty
-        res3 = self.client.get(f"{reverse('v1-workout-list')}?difficulty=impossible")
+        res3 = self.client.get(f"{reverse('fittrack-workout-list')}?difficulty=impossible")
         self.assertEqual(res3.status_code, status.HTTP_400_BAD_REQUEST)
 
         # Invalid body_region
-        res4 = self.client.get(f"{reverse('v1-workout-list')}?body_region=space")
+        res4 = self.client.get(f"{reverse('fittrack-workout-list')}?body_region=space")
         self.assertEqual(res4.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_workout_list_empty_results(self):
-        url = f"{reverse('v1-workout-list')}?search=NonExistentWorkoutTitle123456"
+        url = f"{reverse('fittrack-workout-list')}?search=NonExistentWorkoutTitle123456"
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['count'], 0)
@@ -335,7 +338,7 @@ class FitTrackFeatureTests(APITestCase):
     # Feature D: Workout Details Tests
     # ------------------------------------------------------------------------
     def test_workout_detail_by_id(self):
-        url = reverse('v1-workout-detail-pk', kwargs={'pk': self.w_shoulder_press.id})
+        url = reverse('fittrack-workout-detail-pk', kwargs={'pk': self.w_shoulder_press.id})
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.data
@@ -353,7 +356,7 @@ class FitTrackFeatureTests(APITestCase):
         self.assertIn('related_workouts', data)
 
     def test_workout_detail_not_found(self):
-        url = reverse('v1-workout-detail-pk', kwargs={'pk': 999999})
+        url = reverse('fittrack-workout-detail-pk', kwargs={'pk': 999999})
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
@@ -361,12 +364,12 @@ class FitTrackFeatureTests(APITestCase):
     # Feature E: Equipment Scanning Integration Tests
     # ------------------------------------------------------------------------
     def test_equipment_scan_no_file(self):
-        url = reverse('v1-equipment-scan')
+        url = reverse('fittrack-equipment-scan')
         response = self.client.post(url, {})
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_equipment_scan_invalid_file_format(self):
-        url = reverse('v1-equipment-scan')
+        url = reverse('fittrack-equipment-scan')
         file_obj = io.BytesIO(b'dummy pdf content')
         file_obj.name = 'test.pdf'
         response = self.client.post(url, {'image': file_obj}, format='multipart')
@@ -377,7 +380,7 @@ class FitTrackFeatureTests(APITestCase):
     def test_equipment_scan_success(self, mock_gemini):
         mock_gemini.return_value = ('dumbbell', 0.95, ['Dumbbell', 'Free weights'], None)
 
-        url = reverse('v1-equipment-scan')
+        url = reverse('fittrack-equipment-scan')
         img = create_dummy_image()
         response = self.client.post(url, {'image': img}, format='multipart')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -392,7 +395,7 @@ class FitTrackFeatureTests(APITestCase):
     def test_equipment_scan_low_confidence_fallback(self, mock_gemini):
         mock_gemini.return_value = ('unknown machine', 0.35, [], None)
 
-        url = reverse('v1-equipment-scan')
+        url = reverse('fittrack-equipment-scan')
         img = create_dummy_image()
         response = self.client.post(url, {'image': img}, format='multipart')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -405,13 +408,13 @@ class FitTrackFeatureTests(APITestCase):
     # Feature F: User Workout Progress Tests
     # ------------------------------------------------------------------------
     def test_workout_complete_unauthenticated(self):
-        url = reverse('v1-workout-complete', kwargs={'pk': self.w_shoulder_press.id})
+        url = reverse('fittrack-workout-complete', kwargs={'pk': self.w_shoulder_press.id})
         response = self.client.post(url, {})
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_workout_complete_success(self):
         self.client.force_authenticate(user=self.user1)
-        url = reverse('v1-workout-complete', kwargs={'pk': self.w_shoulder_press.id})
+        url = reverse('fittrack-workout-complete', kwargs={'pk': self.w_shoulder_press.id})
 
         payload = {
             'duration_minutes': 28,
@@ -462,7 +465,7 @@ class FitTrackFeatureTests(APITestCase):
 
         # Authenticate as user1
         self.client.force_authenticate(user=self.user1)
-        url = reverse('v1-progress-history')
+        url = reverse('fittrack-workout-progress-history')
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.data
@@ -479,7 +482,7 @@ class FitTrackFeatureTests(APITestCase):
 
     def test_progress_endpoint(self):
         self.client.force_authenticate(user=self.user1)
-        url = reverse('v1-progress')
+        url = reverse('workout-progress')
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.data
@@ -496,7 +499,6 @@ class FitTrackFeatureTests(APITestCase):
 
         self.client.force_authenticate(user=self.user1)
 
-        # Unversioned route: /api/progress/
         url1 = f"/api/progress/?start_date={today}&end_date={today}"
         res1 = self.client.get(url1)
         self.assertEqual(res1.status_code, status.HTTP_200_OK)
@@ -516,14 +518,6 @@ class FitTrackFeatureTests(APITestCase):
         self.assertIn('avg_duration', data1['metrics'])
         self.assertIn('total_sets', data1['metrics'])
         self.assertIn('best_streak', data1['metrics'])
-
-        # v1 route: /api/v1/progress/
-        url2 = f"/api/v1/progress/?start_date={today}&end_date={today}"
-        res2 = self.client.get(url2)
-        self.assertEqual(res2.status_code, status.HTTP_200_OK)
-        self.assertEqual(res2.data['period'], 'today')
-        self.assertEqual(res2.data['start_date'], str(today))
-        self.assertEqual(res2.data['end_date'], str(today))
 
     def test_today_progress_with_completed_workout_calculates_actual_today_stats(self):
         from django.utils import timezone
@@ -560,14 +554,14 @@ class FitTrackFeatureTests(APITestCase):
         self.assertEqual(data['volume_chart'][0]['date'], str(today))
 
     def test_exercise_and_equipment_images_not_null(self):
-        url = reverse('v1-workout-list')
+        url = reverse('fittrack-workout-list')
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         for w in response.data['results']:
             self.assertIsNotNone(w['image'], f"Workout {w['id']} has null image")
             self.assertIsNotNone(w['thumbnail_url'], f"Workout {w['id']} has null thumbnail_url")
 
-        detail_url = reverse('v1-workout-detail-pk', kwargs={'pk': self.w_shoulder_press.id})
+        detail_url = reverse('fittrack-workout-detail-pk', kwargs={'pk': self.w_shoulder_press.id})
         d_res = self.client.get(detail_url)
         self.assertEqual(d_res.status_code, status.HTTP_200_OK)
         self.assertIsNotNone(d_res.data['image'])

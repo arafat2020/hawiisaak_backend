@@ -7,7 +7,6 @@ from dashboard.views import SupportTicketCreateView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/v1/', include('workout.v1_urls')),
     path('api/auth/', include('authentication.urls')),
     path('api/', include('workout.urls')),
     path('api/subscriptions/', include('dashboard.subscription_urls')),

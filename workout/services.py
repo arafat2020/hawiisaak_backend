@@ -25,53 +25,62 @@ def is_user_pro(user) -> bool:
     return bool(getattr(user, 'is_premium', False))
 
 
-def check_workout_access(request, source: str = None, plan_id=None, scan_id=None):
+def check_workout_access(request, source: str = None, plan_id=None, scan_id=None, workout_id=None):
     """
     Enforce HYKX Pro access rules based on where the workout was opened from:
-      - 'plan': Free "New to Fitness" / workout plans (no Pro required when plan is active).
-      - 'scan': User's own equipment scan (no Pro required when scan exists).
-      - 'browse': Browse Workouts (requires HYKX Pro subscription).
+      - HYKX Pro subscribers: full access everywhere.
+      - 'plan': Free "New to Fitness" / active beginner workout plans (requires valid active plan_id;
+        when workout_id is given, verifies the workout belongs to that plan).
+      - 'scan': User's own equipment scan (requires authenticated user and valid scan_id owned by user;
+        when workout_id is given and scan matched equipment, verifies the workout uses that equipment).
+      - 'browse' or omitted/other source: requires HYKX Pro subscription.
 
     Returns None if access is allowed, or a DRF 403 Response with
     `code='premium_required'` if blocked.
     """
-    src = (source or '').strip().lower()
-    if not src:
-        # Legacy callers that omit access_source are allowed for backward compatibility.
-        return None
-
     if is_user_pro(request.user):
         return None
 
-    if src == 'plan':
-        if plan_id:
-            try:
-                if WorkoutPlan.objects.filter(pk=int(plan_id), is_active=True).exists():
+    src = (source or '').strip().lower()
+
+    if src == 'plan' and plan_id:
+        try:
+            plan = WorkoutPlan.objects.filter(pk=int(plan_id), is_active=True).first()
+            if plan:
+                if workout_id is not None:
+                    w_id = int(workout_id)
+                    in_plan = (
+                        plan.exercises.filter(workout_id=w_id).exists()
+                        or plan.plan_days.filter(exercises__workout_id=w_id).exists()
+                    )
+                    if in_plan:
+                        return None
+                else:
                     return None
-            except (ValueError, TypeError):
-                pass
-        # Allow New-to-Fitness plan access even if plan_id is omitted
-        return None
+        except (ValueError, TypeError):
+            pass
 
-    if src == 'scan':
-        if scan_id and getattr(request.user, 'is_authenticated', False):
-            try:
-                if ScanLog.objects.filter(pk=int(scan_id), user=request.user).exists():
+    if src == 'scan' and scan_id and getattr(request.user, 'is_authenticated', False):
+        try:
+            scan_log = ScanLog.objects.select_related('equipment').filter(
+                pk=int(scan_id), user=request.user
+            ).first()
+            if scan_log:
+                if workout_id is not None and scan_log.equipment_id:
+                    if Workout.objects.filter(pk=int(workout_id), equipment=scan_log.equipment).exists():
+                        return None
+                else:
                     return None
-            except (ValueError, TypeError):
-                pass
-        return None
+        except (ValueError, TypeError):
+            pass
 
-    if src == 'browse':
-        return Response(
-            {
-                'detail': 'Subscribe to HYKX Pro to open this workout, view full instructions, and log sets.',
-                'code': 'premium_required',
-            },
-            status=status.HTTP_403_FORBIDDEN,
-        )
-
-    return None
+    return Response(
+        {
+            'detail': 'Subscribe to HYKX Pro to open this workout, view full instructions, and log sets.',
+            'code': 'premium_required',
+        },
+        status=status.HTTP_403_FORBIDDEN,
+    )
 
 
 def get_scan_quota(user) -> dict:

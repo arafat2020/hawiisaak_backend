@@ -63,6 +63,7 @@ class Workout(models.Model):
     image = CloudinaryField('image', folder='workouts/', null=True, blank=True)
     image_url = models.URLField(max_length=500, blank=True, default='')
     video = CloudinaryField('video', folder='workouts/videos/', resource_type='video', null=True, blank=True)
+    video_url = models.CharField(max_length=500, blank=True, default='')
     duration_minutes = models.PositiveIntegerField(default=0)
     level = models.CharField(max_length=15, choices=LEVEL_CHOICES, default='beginner')
     flag = models.CharField(max_length=10, choices=FLAG_CHOICES, default='gym')

@@ -276,3 +276,37 @@ class ClientRequirementsBackendTestCase(TestCase):
         # Every active workout must have a network image URL
         self.assertEqual(Workout.objects.filter(is_active=True, image_url='').count(), 0)
         self.assertEqual(WorkoutPlan.objects.filter(is_active=True, image_url='').count(), 0)
+
+    def test_strict_paywall_without_access_source_and_spoofed_plan(self):
+        detail_url = reverse('workout-detail', kwargs={'pk': self.workout.id})
+        v1_detail_url = reverse('v1-workout-detail-pk', kwargs={'pk': self.workout.id})
+        self.client.force_authenticate(user=self.free_user)
+
+        # Omitting access_source must be blocked for free users
+        for url in [detail_url, v1_detail_url]:
+            res = self.client.get(url)
+            self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
+            self.assertEqual(res.data.get('code'), 'premium_required')
+
+        # Spoofing access_source=plan without plan_id or with a plan that doesn't contain workout must be blocked
+        res_no_plan = self.client.get(f'{detail_url}?access_source=plan')
+        self.assertEqual(res_no_plan.status_code, status.HTTP_403_FORBIDDEN)
+
+        res_wrong_plan = self.client.get(f'{detail_url}?access_source=plan&plan_id={self.home_plan.id}')
+        self.assertEqual(res_wrong_plan.status_code, status.HTTP_403_FORBIDDEN)
+
+        # Unauthenticated v1 equipment scan must return 401
+        self.client.force_authenticate(user=None)
+        scan_v1_res = self.client.post(reverse('v1-equipment-scan'), {})
+        self.assertEqual(scan_v1_res.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_dashboard_daily_activity_and_no_fake_recent_activity(self):
+        self.client.force_authenticate(user=self.free_user)
+        res = self.client.get(reverse('dashboard'))
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertIn('daily_activity', res.data)
+        self.assertEqual(res.data['daily_activity']['calories'], 0)
+        self.assertEqual(res.data['daily_activity']['active_minutes'], 0)
+        self.assertEqual(res.data['daily_activity']['workouts'], 0)
+        # No hardcoded fake recent_activity fallback
+        self.assertEqual(res.data['recent_activity'], [])

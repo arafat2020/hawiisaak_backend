@@ -308,6 +308,129 @@ class Command(BaseCommand):
                     description=f'Return with control to the starting position and complete {sets_val} sets of {reps_val} reps.',
                 )
 
+        # 3b. Seed all video-backed exercises from assets/workout/ (via seed_demo.WORKOUT_DATA)
+        from workout.management.commands.seed_demo import WORKOUT_DATA
+
+        assets_dir = os.path.join(base_dir, 'assets')
+        video_by_title = {}
+
+        for group in WORKOUT_DATA:
+            eq_title = group.get('equipment') or 'Bodyweight'
+            eq_obj = eq_map.get(eq_title) or Equipment.objects.filter(title__iexact=eq_title).first()
+            if not eq_obj:
+                eq_obj = Equipment.objects.create(
+                    title=eq_title,
+                    description=f'{eq_title} resistance training equipment.',
+                    image_url=pick_equipment_network_image(eq_title),
+                )
+            group_flag = group.get('flag', 'gym')
+            for item in group.get('workouts', []):
+                w_title = item['title'].strip()
+                vid_rel = (item.get('video') or '').strip()
+                vid_url = f'/assets/{vid_rel}' if (vid_rel and os.path.exists(os.path.join(assets_dir, vid_rel))) else ''
+                if vid_url:
+                    video_by_title[w_title.lower()] = vid_url
+
+                muscles = list(item.get('muscles') or [])
+                m_text = f'{w_title} {" ".join(muscles)}'.lower()
+                if any(k in m_text for k in ('plank', 'crunch', 'oblique', 'twist', 'core', 'abs', 'mountain climber')):
+                    cat_obj = cat_map['Core']
+                elif any(k in m_text for k in ('squat', 'lunge', 'leg', 'glute', 'hip', 'quad', 'hamstring', 'band walk', 'burpee', 'jumping jack', 'cardio circuit')):
+                    cat_obj = cat_map['Legs']
+                elif any(k in m_text for k in ('shoulder', 'overhead press', 'front raise', 'delt')):
+                    cat_obj = cat_map['Shoulders']
+                elif any(k in m_text for k in ('bench press', 'chest', 'push up', 'push-up')):
+                    cat_obj = cat_map['Chest']
+                elif any(k in m_text for k in ('pulldown', 'pull up', 'pull-up', 'row', 'lat')):
+                    cat_obj = cat_map['Back']
+                elif any(k in m_text for k in ('curl', 'bicep', 'tricep', 'kickback', 'extension')):
+                    cat_obj = cat_map['Arms']
+                else:
+                    cat_obj = cat_map['Legs']
+
+                region = cat_obj.body_region
+                img_url = pick_workout_network_image(
+                    title=w_title,
+                    muscle_group=' '.join(muscles),
+                    body_region=region,
+                )
+                lvl_raw = (item.get('level') or 'beginner').strip().lower()
+                lvl = lvl_raw if lvl_raw in ('beginner', 'intermediate', 'hard') else 'beginner'
+
+                workout = Workout.objects.filter(title__iexact=w_title).first()
+                if not workout:
+                    workout = Workout.objects.create(
+                        title=w_title,
+                        image_url=img_url,
+                        video_url=vid_url,
+                        duration_minutes=int(item.get('duration') or 20),
+                        level=lvl,
+                        flag=group_flag,
+                        sets=str(item.get('sets') or '3'),
+                        reps=str(item.get('reps') or '10-12'),
+                        rest=str(item.get('rest') or '60s'),
+                        target_muscles=muscles,
+                        category=cat_obj,
+                        calories=120,
+                        is_active=True,
+                    )
+                    created_workouts += 1
+                else:
+                    changed = False
+                    if vid_url and not workout.video_url:
+                        workout.video_url = vid_url
+                        changed = True
+                    if not workout.image_url:
+                        workout.image_url = img_url
+                        changed = True
+                    if not workout.target_muscles and muscles:
+                        workout.target_muscles = muscles
+                        changed = True
+                    if changed:
+                        workout.save()
+                        updated_workouts += 1
+
+                if eq_obj and not workout.equipment.filter(pk=eq_obj.pk).exists():
+                    workout.equipment.add(eq_obj)
+
+                if not workout.steps.exists():
+                    for idx, step_desc in enumerate(item.get('steps') or [], start=1):
+                        WorkoutStep.objects.create(workout=workout, order=idx, description=step_desc)
+
+        # Map local asset videos onto matching spreadsheet exercises too
+        video_synonyms = {
+            'barbell bench press': '/assets/workout/barbell/FeetFlatBenchPress.mp4',
+            'chest press': '/assets/workout/machine/ChestPressMachine.mp4',
+            'lat pulldown': '/assets/workout/machine/LatPulldownMachine.mp4',
+            'close-grip lat pulldown': '/assets/workout/machine/LatPulldownMachine.mp4',
+            'reverse-grip lat pulldown': '/assets/workout/machine/ReverseGripLatPulldown.mp4',
+            'pull-up': '/assets/workout/machine/RearPullup.mp4',
+            'assisted pull-up': '/assets/workout/machine/RearPullup.mp4',
+            'leg extension': '/assets/workout/machine/LegExtensionMachine.mp4',
+            'leg press': '/assets/workout/machine/InclineLegPress.mp4',
+            'dumbbell bicep curl': '/assets/workout/dumble/DumbbellStandingBicepsCurl.mp4',
+            'alternating dumbbell curl': '/assets/workout/dumble/DumbbellStandingBicepsCurl.mp4',
+            'dumbbell shoulder press': '/assets/workout/dumble/DumbbellStandingOverheadPress.mp4',
+            'dumbbell alternating shoulder press': '/assets/workout/dumble/DumbbellStandingOverheadPress.mp4',
+            'dumbbell front raise': '/assets/workout/dumble/DumbbellStandingFrontRaiseAboveHead.mp4',
+            'front plank (from knees)': '/assets/workout/body_weight/1100779579-preview.mp4',
+            'front plank (from toes)': '/assets/workout/body_weight/1100779579-preview.mp4',
+            'hip lift': '/assets/workout/body_weight/1110720947-preview.mp4',
+            'elevated hip lift': '/assets/workout/body_weight/1110720947-preview.mp4',
+            'barbell lunge': '/assets/workout/body_weight/WalkingLunges.mp4',
+            'dumbbell lunge': '/assets/workout/body_weight/WalkingLunges.mp4',
+            'barbell squat': '/assets/workout/body_weight/1098699589-preview.mp4',
+            'dumbbell squat': '/assets/workout/body_weight/1098699589-preview.mp4',
+            'bodyweight air squats': '/assets/workout/body_weight/1098699589-preview.mp4',
+            'sumo squats': '/assets/workout/body_weight/KettlebellSumoSquat.mp4',
+            'jump squats': '/assets/workout/cardio/JumpSquat.mp4',
+            'mountain climber tempo': '/assets/workout/cardio/MountainClimber.mp4',
+        }
+        for title_k, v_path in {**video_synonyms, **video_by_title}.items():
+            rel = v_path.removeprefix('/assets/')
+            if os.path.exists(os.path.join(assets_dir, rel)):
+                Workout.objects.filter(title__iexact=title_k, video_url='').update(video_url=v_path)
+
         # 4. Audit & fix body_region, category, target_muscles, and image_url for ALL existing workouts in DB
         core_keywords = (
             'plank', 'crunch', 'sit-up', 'sit up', 'abdominal', 'oblique',
@@ -319,11 +442,12 @@ class Command(BaseCommand):
             'calf', 'calves', 'glute', 'hip thrust', 'hip lift', 'hip opener',
             'hamstring', 'quad', 'deadlift', 'warrior ii', 'pigeon pose',
             'forward fold', 'forward bend', 'greatest stretch',
+            'band walk', 'burpee', 'jumping jack', 'cardio circuit',
         )
         shoulders_keywords = ('shoulder', 'delt', 'arnold', 'front raise', 'external rotation', 'arm circles', 'downward-facing dog')
         chest_keywords = ('chest', 'bench press', 'push-up', 'push up', 'pectoralis', 'bodyweight burn')
         back_keywords = ('pull-up', 'pull up', 'pulldown', 'row', 'lat ', 'rhomboid', 'yoga', 'mobility', "child's pose", 'savasana')
-        arms_keywords = ('curl', 'tricep', 'bicep', 'dip', 'arm')
+        arms_keywords = ('curl', 'tricep', 'bicep', 'dip', 'arm', 'kickback')
 
         legacy_target_muscles = {
             '5 min bodyweight burn': ['Chest', 'Core', 'Full Body'],

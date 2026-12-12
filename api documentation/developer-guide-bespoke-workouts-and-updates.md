@@ -37,7 +37,7 @@ The backend provides full schedule support for the bespoke programs:
 
 ### Endpoint 2.1: List Workout Plans
 - **Method:** `GET`
-- **URL:** `/api/v1/plans/` or `/api/plans/`
+- **URL:** `/api/plans/`
 - **Auth:** Public / Optional Bearer
 - **Query Parameters:**
   - `location`: `gym` or `home` (optional)
@@ -79,7 +79,7 @@ The backend provides full schedule support for the bespoke programs:
 
 ### Endpoint 2.2: Retrieve Plan Details & Full 4-Day Schedule
 - **Method:** `GET`
-- **URL:** `/api/v1/plans/{id}/` or `/api/plans/{id}/`
+- **URL:** `/api/plans/{id}/`
 - **Auth:** Public / Optional Bearer
 - **Optional Day Filtering:**
   - `?day=1` or `?day=push` -> Filters `exercises` to Day 1: Push exercises only
@@ -184,7 +184,7 @@ The backend provides full schedule support for the bespoke programs:
 
 ### Endpoint 2.3: Retrieve Schedule Only
 - **Method:** `GET`
-- **URL:** `/api/v1/plans/{id}/schedule/` or `/api/plans/{id}/schedule/`
+- **URL:** `/api/plans/{id}/schedule/`
 - **Auth:** Public / Optional Bearer
 
 Returns array of 4 days: Day 1 Push, Day 2 Pull, Day 3 Legs, Day 4 Rest.
@@ -193,7 +193,7 @@ Returns array of 4 days: Day 1 Push, Day 2 Pull, Day 3 Legs, Day 4 Rest.
 
 ### Endpoint 2.4: Retrieve Selected Day Exercises & Instructions
 - **Method:** `GET`
-- **URL:** `/api/v1/plans/{id}/days/{day}/` or `/api/plans/{id}/days/{day}/`
+- **URL:** `/api/plans/{id}/days/{day}/`
 - **Parameters:** `{day}` can be `1`, `2`, `3`, `4` or `push`, `pull`, `legs`, `rest`.
 
 #### Response (200 OK)
@@ -244,7 +244,7 @@ Use this to record workouts completed in the app (either from a bespoke plan day
 
 ### Endpoint 3.1: Record Completed Workout Session
 - **Method:** `POST`
-- **URL:** `/api/v1/workout-sessions/record/` or `/api/workout-sessions/record/`
+- **URL:** `/api/workout-sessions/record/`
 - **Auth:** `Bearer <token>` (Required)
 
 #### Request Body
@@ -332,7 +332,7 @@ Designed specifically for the mobile app's **My Progress** screen and for **shar
 
 ### Endpoint 4.1: Progress Summary Endpoint
 - **Method:** `GET`
-- **URL:** `/api/v1/progress/summary/` or `/api/progress/summary/`
+- **URL:** `/api/progress/summary/`
 - **Auth:** `Bearer <token>` (Required)
 
 #### Query Parameters
@@ -345,7 +345,7 @@ Designed specifically for the mobile app's **My Progress** screen and for **shar
 
 ---
 
-### Example A: Single Day Summary (`GET /api/v1/progress/summary/?date=2026-11-01`)
+### Example A: Single Day Summary (`GET /api/progress/summary/?date=2026-11-01`)
 ```json
 {
   "period": "today",
@@ -397,7 +397,7 @@ Designed specifically for the mobile app's **My Progress** screen and for **shar
 
 ---
 
-### Example B: Weekly Summary (`GET /api/v1/progress/summary/?period=1w`)
+### Example B: Weekly Summary (`GET /api/progress/summary/?period=1w`)
 ```json
 {
   "period": "1w",

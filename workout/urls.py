@@ -19,11 +19,16 @@ from .views import (
     WorkoutSessionSaveView, WorkoutSessionFinishView, WorkoutSessionHistoryView,
     ProgressView, ExpertTipsListView, ExpertTipDetailView,
     DashboardForYouView, DashboardBrowseView, TrendingWorkoutListView, TrendingPlanListView,
+    FitTrackWorkoutListView, FitTrackWorkoutDetailView, FitTrackEquipmentScanView,
     FitTrackHomeView, FitTrackCategoryListView, FitTrackWorkoutCompleteView, FitTrackProgressHistoryView,
 )
 
 urlpatterns = [
-    # FitTrack Home & Workouts Extensions (unversioned aliases)
+    # FitTrack workout API
+    path('fittrack/workouts/', FitTrackWorkoutListView.as_view(), name='fittrack-workout-list'),
+    path('fittrack/workouts/<int:pk>/', FitTrackWorkoutDetailView.as_view(), name='fittrack-workout-detail-pk'),
+    path('fittrack/workouts/<str:pk>/', FitTrackWorkoutDetailView.as_view(), name='fittrack-workout-detail-slug'),
+    path('equipment/scan/', FitTrackEquipmentScanView.as_view(), name='fittrack-equipment-scan'),
     path('home/', FitTrackHomeView.as_view(), name='fittrack-home'),
     path('workouts/categories/', FitTrackCategoryListView.as_view(), name='fittrack-workout-categories'),
     path('workouts/<int:pk>/complete/', FitTrackWorkoutCompleteView.as_view(), name='fittrack-workout-complete'),

@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:14
+    image: postgres:17
     container_name: hawiisaac_postgres_db
     env_file:
       - .env
@@ -37,9 +37,10 @@ services:
       retries: 5
 
   web:
-    image: anower77/hawiisaac-backend:latest
+    build: .
+    image: softvence/hawiisaac-backend:latest
     container_name: hawiisaac_web_server
-
+    platform: linux/amd64
     working_dir: /app
 
     command: >-

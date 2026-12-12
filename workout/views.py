@@ -1931,7 +1931,7 @@ class WorkoutSessionHistoryView(APIView):
 
 class NewToFitnessPlansView(APIView):
     """
-    GET /api/plans/new-to-fitness/ and GET /api/v1/plans/new-to-fitness/
+    GET /api/plans/new-to-fitness/
     Returns the two free beginner programmes ("gym" and "home") accessible to all users
     without a HYKX Pro subscription.
     """
@@ -2032,7 +2032,7 @@ class WorkoutPlanListView(APIView):
 
 class WorkoutPlanDetailView(APIView):
     """
-    GET /api/plans/<pk>/ and GET /api/v1/plans/<pk>/
+    GET /api/plans/<pk>/
     Returns plan details, its complete 4-day schedule (including rest day), and exercises.
     Supports filtering by selected workout day:
     - ?day=1 or ?day=push -> returns exercises specifically for Day 1: Push
@@ -2592,7 +2592,7 @@ from .serializers import (
 
 class FitTrackHomeView(APIView):
     """
-    GET /api/v1/home/ and GET /api/home/
+    GET /api/home/
     Returns FitTrack home screen data:
     - Personalized greeting and subtitle
     - Quick actions (Scan Equipment, Browse Workouts, My Progress)
@@ -2626,21 +2626,21 @@ class FitTrackHomeView(APIView):
                 "title": "Scan Equipment",
                 "subtitle": "Scan machines with AI",
                 "icon": "camera",
-                "action_url": "/api/v1/equipment/scan/",
+                "action_url": "/api/equipment/scan/",
             },
             {
                 "id": "browse_workouts",
                 "title": "Browse Workouts",
                 "subtitle": "Explore 250+ targeted exercises",
                 "icon": "dumbbell",
-                "action_url": "/api/v1/workouts/",
+                "action_url": "/api/fittrack/workouts/",
             },
             {
                 "id": "my_progress",
                 "title": "My Progress",
                 "subtitle": "Track sets, reps & PRs",
                 "icon": "chart",
-                "action_url": "/api/v1/progress/",
+                "action_url": "/api/progress/",
             },
         ]
 
@@ -2732,7 +2732,7 @@ class FitTrackHomeView(APIView):
 
 class FitTrackCategoryListView(APIView):
     """
-    GET /api/v1/workouts/categories/
+    GET /api/workouts/categories/
     Returns body-part workout categories with support for region filtering:
     - all
     - upper_body (Shoulders, Chest, Back, Arms)
@@ -2769,7 +2769,7 @@ class FitTrackCategoryListView(APIView):
 
 class FitTrackWorkoutListView(APIView):
     """
-    GET /api/v1/workouts/
+    GET /api/fittrack/workouts/
     Listing workouts with flexible filters and pagination:
     - category: slug, name, or integer ID
     - body_region / region: upper_body, lower_body, core
@@ -2895,7 +2895,7 @@ class FitTrackWorkoutListView(APIView):
 
 class FitTrackWorkoutDetailView(APIView):
     """
-    GET /api/v1/workouts/<id_or_slug>/
+    GET /api/fittrack/workouts/<id_or_slug>/
     Detailed workout information:
     - Exercise image & video
     - Description
@@ -2944,7 +2944,7 @@ class FitTrackWorkoutDetailView(APIView):
 
 class FitTrackEquipmentScanView(APIView):
     """
-    POST /api/v1/equipment/scan/
+    POST /api/equipment/scan/
     Identify equipment from uploaded camera snapshot and return matching workouts.
     Accepts:
     - image / upload_image (multipart file)
@@ -3070,7 +3070,7 @@ class FitTrackEquipmentScanView(APIView):
 
 class FitTrackWorkoutCompleteView(APIView):
     """
-    POST /api/v1/workouts/<id>/complete/
+    POST /api/workouts/<id>/complete/
     Records workout completion:
     - Duration, calories burned, optional note
     - Completed sets and reps
@@ -3162,7 +3162,7 @@ class FitTrackWorkoutCompleteView(APIView):
 
 class FitTrackProgressHistoryView(APIView):
     """
-    GET /api/v1/progress/history/
+    GET /api/progress/history/
     Returns user workout history with summary statistics.
     Query params:
     - page: 1-based page number
@@ -3237,7 +3237,7 @@ class FitTrackProgressHistoryView(APIView):
 
 class WorkoutSessionRecordView(APIView):
     """
-    POST /api/workout-sessions/record/ and POST /api/v1/workout-sessions/record/
+    POST /api/workout-sessions/record/
     Record a completed workout session with exercises, sets, reps, duration, and volume.
     Automatically calculates metrics, updates streak and personal records.
     """
@@ -3398,7 +3398,7 @@ class WorkoutSessionRecordView(APIView):
 
 class WorkoutProgressSummaryView(APIView):
     """
-    GET /api/progress/summary/ and GET /api/v1/progress/summary/
+    GET /api/progress/summary/
     Returns structured workout progress summary covering:
     - Single day (e.g. ?date=YYYY-MM-DD or ?period=today)
     - Weekly summary (?period=1w)

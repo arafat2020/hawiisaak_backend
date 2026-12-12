@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+    <h1 class="text-2xl font-semibold">Operations overview</h1>
+    {% if operation_cards %}
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {% for card in operation_cards %}
+                <a href="{{ card.url }}" class="block rounded-default border border-base-200 bg-white p-5 hover:border-primary-500 dark:border-base-700 dark:bg-base-900 dark:hover:border-primary-500">
+                    <span class="block text-sm">{{ card.title }}</span>
+                    <strong class="mt-2 block text-3xl font-semibold">{{ card.count }}</strong>
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% include "admin/app_list.html" with app_list=app_list %}
+</div>
+{% endblock %}

@@ -279,11 +279,11 @@ class ClientRequirementsBackendTestCase(TestCase):
 
     def test_strict_paywall_without_access_source_and_spoofed_plan(self):
         detail_url = reverse('workout-detail', kwargs={'pk': self.workout.id})
-        v1_detail_url = reverse('v1-workout-detail-pk', kwargs={'pk': self.workout.id})
+        fittrack_detail_url = reverse('fittrack-workout-detail-pk', kwargs={'pk': self.workout.id})
         self.client.force_authenticate(user=self.free_user)
 
         # Omitting access_source must be blocked for free users
-        for url in [detail_url, v1_detail_url]:
+        for url in [detail_url, fittrack_detail_url]:
             res = self.client.get(url)
             self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
             self.assertEqual(res.data.get('code'), 'premium_required')
@@ -295,10 +295,10 @@ class ClientRequirementsBackendTestCase(TestCase):
         res_wrong_plan = self.client.get(f'{detail_url}?access_source=plan&plan_id={self.home_plan.id}')
         self.assertEqual(res_wrong_plan.status_code, status.HTTP_403_FORBIDDEN)
 
-        # Unauthenticated v1 equipment scan must return 401
+        # Unauthenticated FitTrack equipment scan must return 401
         self.client.force_authenticate(user=None)
-        scan_v1_res = self.client.post(reverse('v1-equipment-scan'), {})
-        self.assertEqual(scan_v1_res.status_code, status.HTTP_401_UNAUTHORIZED)
+        fittrack_scan_res = self.client.post(reverse('fittrack-equipment-scan'), {})
+        self.assertEqual(fittrack_scan_res.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_dashboard_daily_activity_and_no_fake_recent_activity(self):
         self.client.force_authenticate(user=self.free_user)

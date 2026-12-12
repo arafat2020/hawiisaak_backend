@@ -217,6 +217,25 @@ class DashboardView(APIView):
         total_calories = sum(weekly_logs.values_list('calories_burned', flat=True))
         recent = WorkoutLog.objects.filter(user=user).select_related('workout').prefetch_related('sets')[:5]
 
+        # Today's real Daily Activity summary (calories, active minutes, workouts)
+        today_sessions = WorkoutSession.objects.filter(user=user, status='completed', completed_at__date=today)
+        today_standalone_logs = WorkoutLog.objects.filter(user=user, logged_at__date=today).exclude(note__startswith='Completed ')
+        daily_calories = (
+            sum(s.calories_burned for s in today_sessions)
+            + sum(l.calories_burned for l in today_standalone_logs)
+        )
+        daily_active_minutes = (
+            sum(max(1, (s.duration_seconds or 0) // 60) if s.duration_seconds else 0 for s in today_sessions)
+            + sum(l.duration_minutes for l in today_standalone_logs)
+        )
+        daily_workouts_count = today_sessions.count() + today_standalone_logs.count()
+        daily_activity = {
+            'date': today.isoformat(),
+            'calories': daily_calories,
+            'active_minutes': daily_active_minutes,
+            'workouts': daily_workouts_count,
+        }
+
         active_qs = Workout.objects.filter(is_active=True).prefetch_related('equipment', 'steps', 'bookmarks')
 
         # for you: user's bookmarked workouts, fallback to latest
@@ -340,45 +359,7 @@ class DashboardView(APIView):
         weekly_count = weekly_logs.count()
         this_week_display = f"{weekly_count}/5"
         streak_display = f"{streak.current_streak} Days streak"
-
-        if not recent.exists():
-            recent_activity = [
-                {
-                    'id': 101,
-                    'workout_id': None,
-                    'title': 'Upper Body Push',
-                    'time': 'Today',
-                    'duration_minutes': 52,
-                    'duration_display': '52 min',
-                    'subtitle': 'Today , 52 min',
-                    'sets_count': 18,
-                    'sets_display': '18 sets',
-                },
-                {
-                    'id': 102,
-                    'workout_id': None,
-                    'title': 'Leg Day',
-                    'time': 'Yesterday',
-                    'duration_minutes': 44,
-                    'duration_display': '44 min',
-                    'subtitle': 'Yesterday , 44 min',
-                    'sets_count': 14,
-                    'sets_display': '14 sets',
-                },
-                {
-                    'id': 103,
-                    'workout_id': None,
-                    'title': 'Pull Day',
-                    'time': '2 days ago',
-                    'duration_minutes': 48,
-                    'duration_display': '48 min',
-                    'subtitle': '2 days ago , 48 min',
-                    'sets_count': 16,
-                    'sets_display': '16 sets',
-                },
-            ]
-        else:
-            recent_activity = recent
+        recent_activity = recent
 
         # Workout Profile
         from authentication.serializers import UserWorkoutProfileSerializer
@@ -412,6 +393,7 @@ class DashboardView(APIView):
             'this_week_display': this_week_display,
             'calories_burned': total_calories,
             'calories_burned_display': calories_burned_display,
+            'daily_activity': daily_activity,
             'recent_activity': recent_activity,
             'tabs': ['For You', 'Browse', 'Expert Tips', 'Trending'],
             'workout_profile': workout_profile_data,
@@ -832,18 +814,20 @@ class WorkoutDetailView(APIView):
 
     @extend_schema(responses={200: WorkoutDetailSerializer})
     def get(self, request, pk):
+        workout = Workout.objects.prefetch_related('equipment', 'steps', 'bookmarks').filter(pk=pk).first()
+        if not workout:
+            return Response({'detail': 'Workout not found.'}, status=status.HTTP_404_NOT_FOUND)
+
         denied = check_workout_access(
             request,
             source=request.query_params.get('access_source'),
             plan_id=request.query_params.get('plan_id'),
             scan_id=request.query_params.get('scan_id'),
+            workout_id=workout.id,
         )
         if denied is not None:
             return denied
 
-        workout = Workout.objects.prefetch_related('equipment', 'steps', 'bookmarks').filter(pk=pk).first()
-        if not workout:
-            return Response({'detail': 'Workout not found.'}, status=status.HTTP_404_NOT_FOUND)
         return Response(WorkoutDetailSerializer(workout, context={'request': request}).data)
 
 
@@ -853,18 +837,20 @@ class ScanWorkoutDetailView(APIView):
 
     @extend_schema(responses={200: WorkoutDetailSerializer})
     def get(self, request, pk):
+        workout = Workout.objects.prefetch_related('equipment', 'steps', 'bookmarks').filter(pk=pk).first()
+        if not workout:
+            return Response({'detail': 'Workout not found.'}, status=status.HTTP_404_NOT_FOUND)
+
         denied = check_workout_access(
             request,
             source=request.query_params.get('access_source'),
             plan_id=request.query_params.get('plan_id'),
             scan_id=request.query_params.get('scan_id'),
+            workout_id=workout.id,
         )
         if denied is not None:
             return denied
 
-        workout = Workout.objects.prefetch_related('equipment', 'steps', 'bookmarks').filter(pk=pk).first()
-        if not workout:
-            return Response({'detail': 'Workout not found.'}, status=status.HTTP_404_NOT_FOUND)
         return Response(WorkoutDetailSerializer(workout, context={'request': request}).data)
 
 
@@ -1443,6 +1429,7 @@ class WorkoutSessionStartView(APIView):
             source=request.data.get('access_source') or request.query_params.get('access_source'),
             plan_id=request.data.get('plan_id') or request.query_params.get('plan_id'),
             scan_id=request.data.get('scan_id') or request.query_params.get('scan_id'),
+            workout_id=request.data.get('workout_id'),
         )
         if denied is not None:
             return denied
@@ -1599,6 +1586,7 @@ class WorkoutSessionAddExerciseView(APIView):
             source=request.data.get('access_source') or request.query_params.get('access_source'),
             plan_id=request.data.get('plan_id') or request.query_params.get('plan_id'),
             scan_id=request.data.get('scan_id') or request.query_params.get('scan_id'),
+            workout_id=request.data.get('exercise_id'),
         )
         if denied is not None:
             return denied
@@ -2688,12 +2676,27 @@ class FitTrackHomeView(APIView):
 
             recent_logs = WorkoutLog.objects.filter(user=user).select_related('workout', 'workout__category').prefetch_related('sets').order_by('-logged_at')[:3]
             recent_activity = FitTrackWorkoutHistoryItemSerializer(recent_logs, many=True).data
+
+            today_sessions = WorkoutSession.objects.filter(user=user, status='completed', completed_at__date=today)
+            today_standalone_logs = WorkoutLog.objects.filter(user=user, logged_at__date=today).exclude(note__startswith='Completed ')
+            daily_activity = {
+                "date": today.isoformat(),
+                "calories": sum(s.calories_burned for s in today_sessions) + sum(l.calories_burned for l in today_standalone_logs),
+                "active_minutes": sum(max(1, (s.duration_seconds or 0) // 60) if s.duration_seconds else 0 for s in today_sessions) + sum(l.duration_minutes for l in today_standalone_logs),
+                "workouts": today_sessions.count() + today_standalone_logs.count(),
+            }
         else:
             streak_days = 0
             weekly_workouts = 0
             calories_burned = 0
             total_minutes = 0
             recent_activity = []
+            daily_activity = {
+                "date": now.date().isoformat(),
+                "calories": 0,
+                "active_minutes": 0,
+                "workouts": 0,
+            }
 
         # Featured workouts
         featured_workouts = Workout.objects.filter(is_active=True).select_related('category').prefetch_related('equipment', 'steps', 'bookmarks')[:6]
@@ -2717,6 +2720,7 @@ class FitTrackHomeView(APIView):
                 "calories_burned": calories_burned,
                 "total_minutes": total_minutes,
             },
+            "daily_activity": daily_activity,
             "quick_actions": quick_actions,
             "body_regions": body_regions,
             "categories": serialized_categories,
@@ -2905,15 +2909,6 @@ class FitTrackWorkoutDetailView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request, pk=None):
-        denied = check_workout_access(
-            request,
-            source=request.query_params.get('access_source'),
-            plan_id=request.query_params.get('plan_id'),
-            scan_id=request.query_params.get('scan_id'),
-        )
-        if denied is not None:
-            return denied
-
         workout = None
         if pk is not None:
             pk_str = str(pk).strip()
@@ -2924,6 +2919,16 @@ class FitTrackWorkoutDetailView(APIView):
 
         if not workout:
             return Response({'detail': 'Workout not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        denied = check_workout_access(
+            request,
+            source=request.query_params.get('access_source'),
+            plan_id=request.query_params.get('plan_id'),
+            scan_id=request.query_params.get('scan_id'),
+            workout_id=workout.id,
+        )
+        if denied is not None:
+            return denied
 
         serializer = FitTrackWorkoutDetailSerializer(workout, context={'request': request})
         data = serializer.data
@@ -2945,21 +2950,20 @@ class FitTrackEquipmentScanView(APIView):
     Accepts:
     - image / upload_image (multipart file)
     """
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        user = request.user if request.user.is_authenticated else None
-        if user:
-            quota = get_scan_quota(user)
-            if not quota['can_scan']:
-                return Response(
-                    {
-                        'detail': 'You have used your 2 free equipment scans. Subscribe to HYKX Pro for unlimited scans and AI workout plans.',
-                        'code': 'scan_limit_reached',
-                        'scan_quota': quota,
-                    },
-                    status=status.HTTP_403_FORBIDDEN,
-                )
+        user = request.user
+        quota = get_scan_quota(user)
+        if not quota['can_scan']:
+            return Response(
+                {
+                    'detail': 'You have used your 2 free equipment scans. Subscribe to HYKX Pro for unlimited scans and AI workout plans.',
+                    'code': 'scan_limit_reached',
+                    'scan_quota': quota,
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
         image_file = request.FILES.get('image') or request.FILES.get('upload_image')
         if not image_file:

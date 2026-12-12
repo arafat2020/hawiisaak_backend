@@ -129,42 +129,6 @@ def _parse_resist_train_xls(path: str) -> list[dict]:
     return rows
 
 
-def _curated_lower_body_highlights(xls_rows: list[dict]) -> list[dict]:
-    """Select key representative Lower Body exercises from resist_train_planner.xls."""
-    preferred_names = [
-        'Barbell Squat',
-        'Barbell Lunge',
-        'Barbell Reverse Lunge',
-        'Dumbbell Squat',
-        'Dumbbell Lunge',
-        'Leg Press',
-        'Leg Extension',
-        'Lying Leg Curl',
-        'Seated Leg Curl',
-        'Hip Lift',
-        'Elevated Hip Lift',
-        'Barbell Calf Raise',
-        'Calf Raise - Standing',
-        'Seated Calf Raise',
-    ]
-    by_lower = {r['exercise'].lower(): r for r in xls_rows}
-    selected = []
-    seen = set()
-    for name in preferred_names:
-        match = by_lower.get(name.lower())
-        if match and match['exercise'].lower() not in seen:
-            selected.append(match)
-            seen.add(match['exercise'].lower())
-    # Also include first 10 Lower-body rows from the spreadsheet if not already added
-    for r in xls_rows:
-        if r['ulc'].lower() == 'lower' and r['exercise'].lower() not in seen:
-            selected.append(r)
-            seen.add(r['exercise'].lower())
-            if len(selected) >= 18:
-                break
-    return selected
-
-
 class Command(BaseCommand):
     help = (
         'Reconcile workout data accuracy from resources/bespoke_workout_plans.xlsx and '
@@ -179,7 +143,6 @@ class Command(BaseCommand):
 
         bespoke_rows = _parse_bespoke_xlsx(bespoke_path)
         xls_rows = _parse_resist_train_xls(xls_path)
-        lower_highlights = _curated_lower_body_highlights(xls_rows)
 
         # 1. Ensure canonical Categories with accurate body_region and network image_url
         canonical_cats = [
@@ -234,9 +197,9 @@ class Command(BaseCommand):
                 eq.image_url = pick_equipment_network_image(eq.title)
                 eq.save(update_fields=['image_url'])
 
-        # 3. Reconcile & seed exercises from bespoke_workout_plans.xlsx + Lower Body highlights from resist_train_planner.xls
+        # 3. Reconcile & seed ALL exercises from bespoke_workout_plans.xlsx + resist_train_planner.xls
         combined = {}
-        for row in bespoke_rows + lower_highlights:
+        for row in bespoke_rows + xls_rows:
             key = row['exercise'].strip().lower()
             if key not in combined:
                 combined[key] = row
@@ -315,7 +278,7 @@ class Command(BaseCommand):
                     workout.equipment.add(eq_map['Dumbbell'])
                 elif mod == 'C' or 'cable' in t_low:
                     workout.equipment.add(eq_map['Cable'])
-                elif mod == 'M' or 'machine' in t_low or 'press' in t_low and 'leg' in t_low:
+                elif mod == 'M' or 'machine' in t_low or ('press' in t_low and 'leg' in t_low):
                     workout.equipment.add(eq_map['Machine'])
                 else:
                     workout.equipment.add(eq_map['Bodyweight'])
@@ -393,9 +356,21 @@ class Command(BaseCommand):
         }
 
         anatomical_names = {'Shoulders', 'Chest', 'Back', 'Arms', 'Legs', 'Core'}
+        synthetic_plan_titles = {
+            '5 min bodyweight burn: your second strenght class',
+            '20-min yoga restoreative class',
+            '5 sets squats for increase leg strength.',
+            '5 min morning mobility for lose body.',
+        }
 
         for w in Workout.objects.select_related('category').all():
             t_low = w.title.lower()
+            if t_low in synthetic_plan_titles:
+                if w.is_active:
+                    w.is_active = False
+                    w.save(update_fields=['is_active'])
+                continue
+
             if not w.target_muscles:
                 for key, muscles in legacy_target_muscles.items():
                     if key in t_low:
@@ -403,25 +378,28 @@ class Command(BaseCommand):
                         break
 
             m_low = ' '.join(w.target_muscles or []).lower()
-            combined = f'{t_low} {m_low}'
+            combined_text = f'{t_low} {m_low}'
 
-            if any(k in combined for k in core_keywords):
-                if not w.category or w.category.body_region != 'core':
-                    w.category = cat_map['Core']
-            elif any(k in combined for k in lower_keywords):
-                if not w.category or w.category.body_region != 'lower_body':
-                    w.category = cat_map['Legs']
-            elif not w.category or w.category.name not in anatomical_names:
-                if any(k in combined for k in shoulders_keywords):
-                    w.category = cat_map['Shoulders']
-                elif any(k in combined for k in chest_keywords):
-                    w.category = cat_map['Chest']
-                elif any(k in combined for k in back_keywords):
-                    w.category = cat_map['Back']
-                elif any(k in combined for k in arms_keywords):
-                    w.category = cat_map['Arms']
-                else:
-                    w.category = cat_map['Back']
+            if 'downward-facing dog' in t_low:
+                w.category = cat_map['Shoulders']
+            elif t_low not in combined:
+                if any(k in combined_text for k in core_keywords):
+                    if not w.category or w.category.body_region != 'core':
+                        w.category = cat_map['Core']
+                elif any(k in combined_text for k in lower_keywords):
+                    if not w.category or w.category.body_region != 'lower_body':
+                        w.category = cat_map['Legs']
+                elif not w.category or w.category.name not in anatomical_names:
+                    if any(k in combined_text for k in shoulders_keywords):
+                        w.category = cat_map['Shoulders']
+                    elif any(k in combined_text for k in chest_keywords):
+                        w.category = cat_map['Chest']
+                    elif any(k in combined_text for k in back_keywords):
+                        w.category = cat_map['Back']
+                    elif any(k in combined_text for k in arms_keywords):
+                        w.category = cat_map['Arms']
+                    else:
+                        w.category = cat_map['Back']
 
             region = w.category.body_region if w.category else 'upper_body'
             if not w.image_url:
@@ -432,11 +410,35 @@ class Command(BaseCommand):
                 )
             w.save()
 
-        # 5. Backfill network image_url on ALL WorkoutPlans and link PlanExercises to canonical Workouts
+            # Ensure active legacy exercises also have clear multi-step instructions
+            if w.is_active and w.steps.count() == 1:
+                muscles_txt = ', '.join((w.target_muscles or ['target muscles'])[:3])
+                WorkoutStep.objects.create(
+                    workout=w,
+                    order=2,
+                    description=f'Maintain controlled form and engage {muscles_txt} throughout each repetition.',
+                )
+                WorkoutStep.objects.create(
+                    workout=w,
+                    order=3,
+                    description=f'Complete {w.sets or "3"} sets of {w.reps or "10-12"} reps with {w.rest or "60s"} rest between sets.',
+                )
+
+        # 5. Backfill network image_url on ALL WorkoutPlans, ensure New-to-Fitness plans are beginner,
+        # and link PlanExercises to canonical Workouts
         for plan in WorkoutPlan.objects.all():
+            updated_fields = []
             if not plan.image_url:
                 plan.image_url = pick_plan_network_image(plan.title, plan.location)
-                plan.save(update_fields=['image_url'])
+                updated_fields.append('image_url')
+            if (
+                'resistance training - full body' in plan.title.lower()
+                or 'home / minimal equipment - full body' in plan.title.lower()
+            ) and plan.level != 'beginner':
+                plan.level = 'beginner'
+                updated_fields.append('level')
+            if updated_fields:
+                plan.save(update_fields=updated_fields)
 
         linked_pe = 0
         for pe in WorkoutPlanExercise.objects.filter(workout__isnull=True):
@@ -450,7 +452,7 @@ class Command(BaseCommand):
         upper_cnt = Workout.objects.filter(is_active=True, category__body_region='upper_body').count()
         lower_cnt = Workout.objects.filter(is_active=True, category__body_region='lower_body').count()
         core_cnt = Workout.objects.filter(is_active=True, category__body_region='core').count()
-        missing_imgs = Workout.objects.filter(image_url='').count()
+        missing_imgs = Workout.objects.filter(is_active=True, image_url='').count()
 
         self.stdout.write(
             self.style.SUCCESS(

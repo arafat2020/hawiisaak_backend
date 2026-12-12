@@ -4,9 +4,12 @@ from PIL import Image
 
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+from django.utils import timezone
+from datetime import timedelta
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from dashboard.models import UserSubscription
 from workout.models import Category, Equipment, Workout, WorkoutStep, WorkoutLog, WorkoutSet, UserStreak, PersonalRecord
 
 User = get_user_model()
@@ -338,6 +341,12 @@ class FitTrackFeatureTests(APITestCase):
     # Feature D: Workout Details Tests
     # ------------------------------------------------------------------------
     def test_workout_detail_by_id(self):
+        UserSubscription.objects.create(
+            user=self.user1,
+            status='active',
+            current_period_end=timezone.now() + timedelta(days=30),
+        )
+        self.client.force_authenticate(user=self.user1)
         url = reverse('fittrack-workout-detail-pk', kwargs={'pk': self.w_shoulder_press.id})
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -364,11 +373,13 @@ class FitTrackFeatureTests(APITestCase):
     # Feature E: Equipment Scanning Integration Tests
     # ------------------------------------------------------------------------
     def test_equipment_scan_no_file(self):
+        self.client.force_authenticate(user=self.user1)
         url = reverse('fittrack-equipment-scan')
         response = self.client.post(url, {})
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_equipment_scan_invalid_file_format(self):
+        self.client.force_authenticate(user=self.user1)
         url = reverse('fittrack-equipment-scan')
         file_obj = io.BytesIO(b'dummy pdf content')
         file_obj.name = 'test.pdf'
@@ -376,8 +387,10 @@ class FitTrackFeatureTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('Unsupported image format', response.data['detail'])
 
+    @patch('cloudinary.models.CloudinaryField.pre_save', return_value='')
     @patch('workout.views.identify_equipment_with_gemini')
-    def test_equipment_scan_success(self, mock_gemini):
+    def test_equipment_scan_success(self, mock_gemini, _mock_upload):
+        self.client.force_authenticate(user=self.user1)
         mock_gemini.return_value = ('dumbbell', 0.95, ['Dumbbell', 'Free weights'], None)
 
         url = reverse('fittrack-equipment-scan')
@@ -391,8 +404,10 @@ class FitTrackFeatureTests(APITestCase):
         self.assertTrue(len(data['recommended_workouts']) >= 1)
         self.assertEqual(data['recommended_workouts'][0]['id'], self.w_shoulder_press.id)
 
+    @patch('cloudinary.models.CloudinaryField.pre_save', return_value='')
     @patch('workout.views.identify_equipment_with_gemini')
-    def test_equipment_scan_low_confidence_fallback(self, mock_gemini):
+    def test_equipment_scan_low_confidence_fallback(self, mock_gemini, _mock_upload):
+        self.client.force_authenticate(user=self.user1)
         mock_gemini.return_value = ('unknown machine', 0.35, [], None)
 
         url = reverse('fittrack-equipment-scan')
@@ -561,6 +576,12 @@ class FitTrackFeatureTests(APITestCase):
             self.assertIsNotNone(w['image'], f"Workout {w['id']} has null image")
             self.assertIsNotNone(w['thumbnail_url'], f"Workout {w['id']} has null thumbnail_url")
 
+        UserSubscription.objects.create(
+            user=self.user1,
+            status='active',
+            current_period_end=timezone.now() + timedelta(days=30),
+        )
+        self.client.force_authenticate(user=self.user1)
         detail_url = reverse('fittrack-workout-detail-pk', kwargs={'pk': self.w_shoulder_press.id})
         d_res = self.client.get(detail_url)
         self.assertEqual(d_res.status_code, status.HTTP_200_OK)

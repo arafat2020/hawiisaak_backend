@@ -344,7 +344,7 @@ class WorkoutDetailSerializer(serializers.ModelSerializer):
                 'id': eq.id,
                 'title': eq.title,
                 'name': eq.title,
-                'image': eq.image.url if eq.image else None,
+                'image': resolve_equipment_image(eq, self.context.get('request')),
             }
             for eq in obj.equipment.all()
         ]
@@ -946,7 +946,7 @@ class EducationalContentSerializer(serializers.ModelSerializer):
                 'id': eq.id,
                 'title': eq.title,
                 'name': eq.title,
-                'image': eq.image.url if eq.image else None,
+                'image': resolve_equipment_image(eq, self.context.get('request')),
             }
             for eq in obj.equipment.all()
         ]
@@ -967,6 +967,7 @@ class DashboardSerializer(serializers.Serializer):
     this_week_display = serializers.CharField(required=False)
     calories_burned = serializers.IntegerField()
     calories_burned_display = serializers.CharField(required=False)
+    daily_activity = serializers.DictField(required=False)
     recent_activity = RecentActivitySerializer(many=True)
     tabs = serializers.ListField(child=serializers.CharField())
     workout_profile = serializers.DictField(required=False, allow_null=True)

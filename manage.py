@@ -9,8 +9,6 @@ def main():
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'hawiisaac.settings')
     try:
         from django.core.management import execute_from_command_line
-        import utils.transport  # noqa: F401
-        import utils.session  # noqa: F401
     except ImportError as exc:
         raise ImportError(
             "Couldn't import Django. Are you sure it's installed and "

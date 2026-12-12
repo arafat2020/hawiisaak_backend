@@ -115,6 +115,32 @@ def resolve_workout_image(obj, request=None):
     return pick_workout_network_image(title=title, muscle_group=muscles, body_region=body_region)
 
 
+def resolve_workout_video(obj, request=None):
+    if not obj:
+        return None
+    video_field = getattr(obj, 'video', None)
+    if video_field:
+        try:
+            url = video_field.url
+            if url and (url.startswith('http') or url.startswith('/')):
+                if request and url.startswith('/'):
+                    return request.build_absolute_uri(url)
+                return url
+        except Exception:
+            val = str(video_field)
+            if val and (val.startswith('http') or val.startswith('/')):
+                if request and val.startswith('/'):
+                    return request.build_absolute_uri(val)
+                return val
+
+    direct_url = (getattr(obj, 'video_url', None) or '').strip()
+    if direct_url:
+        if request and direct_url.startswith('/'):
+            return request.build_absolute_uri(direct_url)
+        return direct_url
+    return None
+
+
 def resolve_plan_image(obj, request=None):
     if not obj:
         return None
@@ -305,7 +331,7 @@ class WorkoutDetailSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_video(self, obj):
-        return obj.video.url if obj.video else None
+        return resolve_workout_video(obj, self.context.get('request'))
 
     @extend_schema_field(serializers.CharField())
     def get_description(self, obj):
@@ -398,7 +424,7 @@ class WorkoutAdminSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_video(self, obj):
-        return obj.video.url if obj.video else None
+        return resolve_workout_video(obj, self.context.get('request'))
 
     def validate_equipment_json(self, value):
         if not isinstance(value, list) or any(not isinstance(item, int) for item in value):
@@ -1003,7 +1029,7 @@ class ScanWorkoutSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_video(self, obj):
-        return obj.video.url if obj.video else None
+        return resolve_workout_video(obj, self.context.get('request'))
 
 
 class ScanEquipmentMatchSerializer(serializers.Serializer):
@@ -1376,7 +1402,7 @@ class FitTrackWorkoutListSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_video(self, obj):
-        return obj.video.url if getattr(obj, 'video', None) else None
+        return resolve_workout_video(obj, self.context.get('request'))
 
     @extend_schema_field(serializers.DictField(allow_null=True))
     def get_category(self, obj):

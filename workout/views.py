@@ -642,23 +642,36 @@ class WorkoutListView(APIView):
 
             qs = qs.order_by('category__body_region', 'category__name', '-id')
 
-        if 'page' in request.query_params or 'page_size' in request.query_params:
-            page_str = request.query_params.get('page', '1')
-            page_size_str = request.query_params.get('page_size', '10')
+        if 'page' in request.query_params or 'page_size' in request.query_params or 'limit' in request.query_params or 'offset' in request.query_params:
+            page_str = request.query_params.get('page')
+            page_size_str = request.query_params.get('page_size') or request.query_params.get('limit')
 
-            try:
-                page = int(page_str)
-                if page < 1:
-                    raise ValueError()
-            except ValueError:
-                return Response({'detail': f"Invalid page number '{page_str}'. Must be a positive integer."}, status=status.HTTP_400_BAD_REQUEST)
+            if page_str is None and 'offset' in request.query_params:
+                try:
+                    offset_val = max(0, int(request.query_params.get('offset', '0')))
+                    ps_val = int(page_size_str or '20')
+                    if ps_val < 1 or ps_val > 100:
+                        raise ValueError()
+                    page = (offset_val // ps_val) + 1
+                    page_size = ps_val
+                except ValueError:
+                    return Response({'detail': 'Invalid offset or limit parameter.'}, status=status.HTTP_400_BAD_REQUEST)
+            else:
+                page_str = page_str or '1'
+                page_size_str = page_size_str or '20'
+                try:
+                    page = int(page_str)
+                    if page < 1:
+                        raise ValueError()
+                except ValueError:
+                    return Response({'detail': f"Invalid page number '{page_str}'. Must be a positive integer."}, status=status.HTTP_400_BAD_REQUEST)
 
-            try:
-                page_size = int(page_size_str)
-                if page_size < 1 or page_size > 100:
-                    raise ValueError()
-            except ValueError:
-                return Response({'detail': f"Invalid page_size '{page_size_str}'. Must be an integer between 1 and 100."}, status=status.HTTP_400_BAD_REQUEST)
+                try:
+                    page_size = int(page_size_str)
+                    if page_size < 1 or page_size > 100:
+                        raise ValueError()
+                except ValueError:
+                    return Response({'detail': f"Invalid page_size '{page_size_str}'. Must be an integer between 1 and 100."}, status=status.HTTP_400_BAD_REQUEST)
 
             total_count = qs.count()
             total_pages = (total_count + page_size - 1) // page_size if total_count > 0 else 1
@@ -678,6 +691,7 @@ class WorkoutListView(APIView):
 
             return Response({
                 'count': total_count,
+                'total_count': total_count,
                 'page': page,
                 'page_size': page_size,
                 'total_pages': total_pages,
@@ -2884,6 +2898,7 @@ class FitTrackWorkoutListView(APIView):
 
         return Response({
             'count': total_count,
+            'total_count': total_count,
             'page': page,
             'page_size': page_size,
             'total_pages': total_pages,

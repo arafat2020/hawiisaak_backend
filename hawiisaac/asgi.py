@@ -7,10 +7,12 @@ For more information on this file, see
 https://docs.djangoproject.com/en/6.0/howto/deployment/asgi/
 """
 
+import utils.session
 import os
 
 from django.core.asgi import get_asgi_application
 
+import utils.transport
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'hawiisaac.settings')
 
 application = get_asgi_application()

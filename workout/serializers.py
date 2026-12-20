@@ -76,6 +76,8 @@ def resolve_equipment_image(obj, request=None):
 
     direct_url = (getattr(obj, 'image_url', None) or '').strip()
     if direct_url:
+        if request and direct_url.startswith('/'):
+            return request.build_absolute_uri(direct_url)
         return direct_url
 
     title_lower = (getattr(obj, 'title', None) or '').lower()
@@ -106,6 +108,8 @@ def resolve_workout_image(obj, request=None):
 
     direct_url = (getattr(obj, 'image_url', None) or '').strip()
     if direct_url:
+        if request and direct_url.startswith('/'):
+            return request.build_absolute_uri(direct_url)
         return direct_url
 
     title = getattr(obj, 'title', '') or ''
@@ -157,6 +161,8 @@ def resolve_plan_image(obj, request=None):
 
     direct_url = (getattr(obj, 'image_url', None) or '').strip()
     if direct_url:
+        if request and direct_url.startswith('/'):
+            return request.build_absolute_uri(direct_url)
         return direct_url
 
     return pick_plan_network_image(
@@ -181,6 +187,8 @@ def resolve_category_image(obj, request=None):
 
     direct_url = (getattr(obj, 'image_url', None) or '').strip()
     if direct_url:
+        if request and direct_url.startswith('/'):
+            return request.build_absolute_uri(direct_url)
         return direct_url
 
     return pick_category_network_image(

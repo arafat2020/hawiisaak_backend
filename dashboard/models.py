@@ -220,6 +220,7 @@ class AppSettings(models.Model):
     class Meta:
         verbose_name = 'App Settings'
         verbose_name_plural = 'App Settings'
+        permissions = [('access_admin_api', 'Can access the administrative API')]
 
     def __str__(self):
         return self.app_name

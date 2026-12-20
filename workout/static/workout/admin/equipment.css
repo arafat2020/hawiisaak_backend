@@ -1,0 +1,36 @@
+.equipment-list-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.equipment-thumbnail {
+    display: block;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.equipment-thumbnail img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.equipment-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.equipment-preview {
+    width: 192px;
+    max-width: 100%;
+    max-height: 192px;
+    object-fit: contain;
+    object-position: left center;
+    border-radius: 0.5rem;
+}

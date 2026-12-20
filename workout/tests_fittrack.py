@@ -347,7 +347,7 @@ class FitTrackFeatureTests(APITestCase):
             current_period_end=timezone.now() + timedelta(days=30),
         )
         self.client.force_authenticate(user=self.user1)
-        url = reverse('v1-workout-detail-pk', kwargs={'pk': self.w_shoulder_press.id})
+        url = reverse('fittrack-workout-detail-pk', kwargs={'pk': self.w_shoulder_press.id})
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.data
@@ -374,13 +374,13 @@ class FitTrackFeatureTests(APITestCase):
     # ------------------------------------------------------------------------
     def test_equipment_scan_no_file(self):
         self.client.force_authenticate(user=self.user1)
-        url = reverse('v1-equipment-scan')
+        url = reverse('fittrack-equipment-scan')
         response = self.client.post(url, {})
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_equipment_scan_invalid_file_format(self):
         self.client.force_authenticate(user=self.user1)
-        url = reverse('v1-equipment-scan')
+        url = reverse('fittrack-equipment-scan')
         file_obj = io.BytesIO(b'dummy pdf content')
         file_obj.name = 'test.pdf'
         response = self.client.post(url, {'image': file_obj}, format='multipart')
@@ -582,7 +582,7 @@ class FitTrackFeatureTests(APITestCase):
             current_period_end=timezone.now() + timedelta(days=30),
         )
         self.client.force_authenticate(user=self.user1)
-        detail_url = reverse('v1-workout-detail-pk', kwargs={'pk': self.w_shoulder_press.id})
+        detail_url = reverse('fittrack-workout-detail-pk', kwargs={'pk': self.w_shoulder_press.id})
         d_res = self.client.get(detail_url)
         self.assertEqual(d_res.status_code, status.HTTP_200_OK)
         self.assertIsNotNone(d_res.data['image'])

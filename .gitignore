@@ -12,6 +12,7 @@ venv/
 .venv/
 env/
 .env/
+.env
 ENV/
 AuthKey_D22C7B6QCK.p8
 *.p8

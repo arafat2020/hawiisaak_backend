@@ -2,7 +2,7 @@
 {% load i18n admin_urls %}
 
 {% block object-tools-items %}
-  {% if change and not is_popup %}
+  {% if change and has_change_permission and not is_popup %}
     <li>
       <a href="password/" class="historylink" style="background-color: #417690; color: #ffffff !important; font-weight: bold; border-radius: 4px; padding: 4px 12px; margin-right: 5px;">
         🔑 {% translate "Change password" %}
@@ -12,3 +12,58 @@
   {{ block.super }}
 {% endblock %}
 
+{% block after_field_sets %}
+    {{ block.super }}
+    {% if member_overview %}
+        <section class="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div class="rounded-default border border-base-200 p-4 dark:border-base-700">
+                <h2 class="mb-3 font-semibold">Membership</h2>
+                {% if membership %}
+                    <p>{{ membership.plan.title|default:"Custom plan" }} · {{ membership.get_status_display }}</p>
+                    {% if membership.current_period_end %}
+                        <p>Current period ends {{ membership.current_period_end|date:"M j, Y" }}</p>
+                    {% endif %}
+                {% else %}
+                    <p>No subscription on file.</p>
+                {% endif %}
+            </div>
+            <div class="rounded-default border border-base-200 p-4 dark:border-base-700">
+                <h2 class="mb-3 font-semibold">Recent workouts</h2>
+                <ul class="flex flex-col gap-2">
+                    {% for log in recent_workouts %}
+                        <li>{{ log.workout.title|default:"Workout" }} · {{ log.logged_at|date:"M j" }}</li>
+                    {% empty %}
+                        <li>No workout logs.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% if perms.dashboard.view_supportticket %}
+                <div class="rounded-default border border-base-200 p-4 dark:border-base-700">
+                    <h2 class="mb-3 font-semibold">Recent support tickets</h2>
+                    <ul class="flex flex-col gap-2">
+                        {% for ticket in recent_tickets %}
+                            <li>
+                                <a class="text-primary-600 dark:text-primary-400" href="{% url 'admin:dashboard_supportticket_change' ticket.pk %}">{{ ticket.subject }}</a>
+                                · {{ ticket.get_status_display }}
+                            </li>
+                        {% empty %}
+                            <li>No support tickets.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+            {% if perms.dashboard.view_scanlog %}
+                <div class="rounded-default border border-base-200 p-4 dark:border-base-700">
+                    <h2 class="mb-3 font-semibold">Recent equipment scans</h2>
+                    <ul class="flex flex-col gap-2">
+                        {% for scan in recent_scans %}
+                            <li>{{ scan.equipment_matched|default:"Unknown equipment" }} · {{ scan.get_result_display }}</li>
+                        {% empty %}
+                            <li>No equipment scans.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </section>
+    {% endif %}
+{% endblock %}

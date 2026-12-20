@@ -1,3 +1,4 @@
+from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.contrib.auth import get_user_model
 from django.utils import timezone
@@ -310,6 +311,7 @@ class AdminNotificationTests(TestCase):
             is_staff=True,
             is_active=True
         )
+        self.admin_user.groups.add(Group.objects.get(name='HYKX Legacy API'))
         self.regular_user = User.objects.create_user(
             email='athlete@example.com',
             username='athleteuser',
@@ -444,6 +446,7 @@ class AdminNotificationTests(TestCase):
             is_staff=True,
             is_active=True,
         )
+        second_admin.groups.add(Group.objects.get(name='HYKX Legacy API'))
         self.client.force_authenticate(user=second_admin)
         list_response = self.client.get('/api/admin-panel/notifications/')
         self.assertEqual(list_response.data['unread_count'], 3)

@@ -431,6 +431,177 @@ class Command(BaseCommand):
             if os.path.exists(os.path.join(assets_dir, rel)):
                 Workout.objects.filter(title__iexact=title_k, video_url='').update(video_url=v_path)
 
+        # 3c. Seed exercises from resources/exercises-dataset-main/data/exercises.json
+        dataset_dir = os.path.join(resources_dir, 'exercises-dataset-main')
+        dataset_json_path = os.path.join(dataset_dir, 'data', 'exercises.json')
+        dataset_titles = set()
+        if os.path.exists(dataset_json_path):
+            import json
+
+            with open(dataset_json_path, encoding='utf-8') as fp:
+                ds_items = json.load(fp)
+
+            body_part_to_cat = {
+                'chest': cat_map['Chest'],
+                'shoulders': cat_map['Shoulders'],
+                'neck': cat_map['Shoulders'],
+                'back': cat_map['Back'],
+                'upper arms': cat_map['Arms'],
+                'lower arms': cat_map['Arms'],
+                'upper legs': cat_map['Legs'],
+                'lower legs': cat_map['Legs'],
+                'waist': cat_map['Core'],
+            }
+            home_eq_keys = {
+                'body weight', 'dumbbell', 'band', 'resistance band',
+                'kettlebell', 'stability ball', 'wheel roller', 'bosu ball',
+                'medicine ball', 'roller', 'rope',
+            }
+            eq_alias = {
+                'body weight': 'Bodyweight',
+                'barbell': 'Barbell',
+                'ez barbell': 'Barbell',
+                'olympic barbell': 'Barbell',
+                'trap bar': 'Barbell',
+                'dumbbell': 'Dumbbell',
+                'cable': 'Cable',
+                'leverage machine': 'Machine',
+                'smith machine': 'Machine',
+                'sled machine': 'Machine',
+                'elliptical machine': 'Machine',
+                'stationary bike': 'Machine',
+                'stepmill machine': 'Machine',
+                'skierg machine': 'Machine',
+                'upper body ergometer': 'Machine',
+                'assisted': 'Machine',
+                'hammer': 'Machine',
+            }
+
+            existing_by_title = {
+                w.title.strip().lower(): w
+                for w in Workout.objects.select_related('category').prefetch_related('steps').all()
+            }
+            steps_to_create = []
+
+            for item in ds_items:
+                raw_name = (item.get('name') or '').strip()
+                if not raw_name:
+                    continue
+                t_key = raw_name.lower()
+                dataset_titles.add(t_key)
+
+                bp = (item.get('body_part') or item.get('category') or '').strip().lower()
+                target_raw = (item.get('target') or '').strip()
+                sec_raw = [str(m).strip() for m in (item.get('secondary_muscles') or []) if str(m).strip()]
+
+                cat_obj = body_part_to_cat.get(bp)
+                if not cat_obj:
+                    # Cardio or unmapped: classify by target/name
+                    hint = f'{t_key} {target_raw} {" ".join(sec_raw)}'.lower()
+                    if any(k in hint for k in ('abs', 'core', 'oblique', 'waist', 'plank')):
+                        cat_obj = cat_map['Core']
+                    elif any(k in hint for k in ('shoulder', 'chest', 'back', 'arm', 'bicep', 'tricep')):
+                        cat_obj = cat_map['Shoulders']
+                    else:
+                        cat_obj = cat_map['Legs']
+
+                muscles = []
+                for m in [target_raw] + sec_raw:
+                    if m:
+                        m_title = m.title()
+                        if m_title not in muscles:
+                            muscles.append(m_title)
+                if not muscles:
+                    muscles = [cat_obj.name]
+
+                eq_raw = (item.get('equipment') or 'body weight').strip().lower()
+                eq_canon = eq_alias.get(eq_raw, eq_raw.title())
+                eq_obj = eq_map.get(eq_canon)
+                if not eq_obj:
+                    eq_obj = Equipment.objects.filter(title__iexact=eq_canon).first()
+                    if not eq_obj:
+                        eq_obj = Equipment.objects.create(
+                            title=eq_canon,
+                            description=f'{eq_canon} training equipment.',
+                            image_url=pick_equipment_network_image(eq_canon),
+                        )
+                    eq_map[eq_canon] = eq_obj
+
+                img_rel = (item.get('image') or '').strip().lstrip('/')
+                vid_rel = (item.get('gif_url') or '').strip().lstrip('/')
+                img_url = (
+                    f'/dataset-media/{img_rel}'
+                    if (img_rel and os.path.exists(os.path.join(dataset_dir, img_rel)))
+                    else pick_workout_network_image(
+                        title=raw_name,
+                        muscle_group=' '.join(muscles),
+                        body_region=cat_obj.body_region,
+                    )
+                )
+                vid_url = (
+                    f'/dataset-media/{vid_rel}'
+                    if (vid_rel and os.path.exists(os.path.join(dataset_dir, vid_rel)))
+                    else ''
+                )
+
+                is_plank = 'plank' in t_key or 'hold' in t_key
+                sets_val = '3' if is_plank else '3-4'
+                reps_val = '30s-60s' if is_plank else '10-12'
+                rest_val = '45s' if is_plank else '60s'
+                flag_val = 'home' if eq_raw in home_eq_keys else 'gym'
+                lvl_val = 'beginner' if eq_raw in {'body weight', 'band', 'resistance band', 'assisted'} else 'intermediate'
+
+                inst_steps = ((item.get('instruction_steps') or {}).get('en') or [])
+                if not inst_steps:
+                    inst_en = ((item.get('instructions') or {}).get('en') or '').strip()
+                    if inst_en:
+                        inst_steps = [s.strip() for s in inst_en.split('.') if s.strip()][:5]
+
+                w = existing_by_title.get(t_key)
+                if w:
+                    changed = False
+                    if vid_url and not w.video_url:
+                        w.video_url = vid_url
+                        changed = True
+                    if img_url and (not w.image_url or 'unsplash.com' in w.image_url):
+                        w.image_url = img_url
+                        changed = True
+                    if not w.target_muscles and muscles:
+                        w.target_muscles = muscles
+                        changed = True
+                    if changed:
+                        w.save()
+                        updated_workouts += 1
+                    if eq_obj and not w.equipment.filter(pk=eq_obj.pk).exists():
+                        w.equipment.add(eq_obj)
+                    if inst_steps and w.steps.count() == 0:
+                        for idx, desc in enumerate(inst_steps, start=1):
+                            steps_to_create.append(WorkoutStep(workout=w, order=idx, description=desc))
+                else:
+                    w = Workout.objects.create(
+                        title=raw_name.title(),
+                        image_url=img_url,
+                        video_url=vid_url,
+                        duration_minutes=15,
+                        level=lvl_val,
+                        flag=flag_val,
+                        sets=sets_val,
+                        reps=reps_val,
+                        rest=rest_val,
+                        target_muscles=muscles,
+                        category=cat_obj,
+                        calories=120,
+                        is_active=True,
+                    )
+                    w.equipment.add(eq_obj)
+                    existing_by_title[t_key] = w
+                    created_workouts += 1
+                    for idx, desc in enumerate(inst_steps, start=1):
+                        steps_to_create.append(WorkoutStep(workout=w, order=idx, description=desc))
+
+            if steps_to_create:
+                WorkoutStep.objects.bulk_create(steps_to_create, batch_size=1000)
+
         # 4. Audit & fix body_region, category, target_muscles, and image_url for ALL existing workouts in DB
         core_keywords = (
             'plank', 'crunch', 'sit-up', 'sit up', 'abdominal', 'oblique',
@@ -506,7 +677,7 @@ class Command(BaseCommand):
 
             if 'downward-facing dog' in t_low:
                 w.category = cat_map['Shoulders']
-            elif t_low not in combined:
+            elif t_low not in combined and t_low not in dataset_titles:
                 if any(k in combined_text for k in core_keywords):
                     if not w.category or w.category.body_region != 'core':
                         w.category = cat_map['Core']

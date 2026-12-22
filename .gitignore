@@ -139,3 +139,27 @@ login
 .gitignore
 config.bat
 node_modules
+
+
+# ==============================
+# Media (videos & images)
+# ==============================
+
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.m4v
+*.wmv
+*.flv
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.svg
+*.bmp
+*.tiff
+*.ico
+*.heic

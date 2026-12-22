@@ -77,6 +77,22 @@ class Workout(models.Model):
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    # --- Unified dataset (resources/unified/exercises.unified.json) ---
+    SECTION_CHOICES = [('upper', 'Upper Body'), ('lower', 'Lower Body'), ('core', 'Core'), ('cardio', 'Cardio')]
+    external_id = models.CharField(max_length=20, unique=True, null=True, blank=True)  # e.g. HX0042
+    source = models.CharField(max_length=20, blank=True, default='')        # vital / gymvisual / bespoke
+    hykx_section = models.CharField(max_length=10, choices=SECTION_CHOICES, blank=True, default='')
+    exercise_type = models.CharField(max_length=20, blank=True, default='')  # strength / stretching / mobility / cardio
+    exercise_description = models.TextField(blank=True, default='')
+    video_url_hd = models.CharField(max_length=500, blank=True, default='')  # 1080p mp4 for the detail view
+    video_url_480 = models.CharField(max_length=500, blank=True, default='')  # 480p mp4 (low bandwidth)
+    video_url_4k = models.CharField(max_length=500, blank=True, default='')   # 4k mp4
+    movement_type = models.CharField(max_length=10, blank=True, default='')  # push / pull / static
+    joint_type = models.CharField(max_length=10, blank=True, default='')     # multi / single
+    modality = models.CharField(max_length=20, blank=True, default='')       # free_weight / cable / machine
+    attribution = models.CharField(max_length=200, blank=True, default='')
+    is_free = models.BooleanField(default=False)  # part of a free New to Fitness plan
+
     class Meta:
         ordering = ['-created_at']
 
@@ -210,8 +226,13 @@ class WorkoutPlan(models.Model):
         ('gym', 'Gym'),
     ]
 
+    PROGRAM_CHOICES = [('general', 'General'), ('new_to_fitness', 'New to Fitness (free)')]
+
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
+
+    # Explicit key for the free "New to Fitness" programmes (one active plan per location).
+    program = models.CharField(max_length=20, choices=PROGRAM_CHOICES, default='general', db_index=True)
 
     image = CloudinaryField(
         'image',
@@ -279,6 +300,13 @@ class WorkoutPlan(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['program', 'location'],
+                condition=models.Q(program='new_to_fitness', is_active=True),
+                name='uniq_active_new_to_fitness_plan_per_location',
+            ),
+        ]
 
     def __str__(self):
         return self.title

@@ -255,6 +255,47 @@ class ClientRequirementsBackendTestCase(TestCase):
         self.assertTrue(str(res.data['gym']['image']).startswith('https://'))
         self.assertTrue(str(res.data['home']['image']).startswith('https://'))
 
+    def test_new_to_fitness_uses_unified_catalog_and_explicit_program_key(self):
+        from django.core.management import call_command
+        from workout.models import WorkoutPlanExercise
+        call_command('load_unified_dataset')
+        call_command('load_new_to_fitness_plans')
+
+        # Exactly one active free plan per location, found by the explicit key (not by title)
+        for loc in ('gym', 'home'):
+            self.assertEqual(
+                WorkoutPlan.objects.filter(program='new_to_fitness', location=loc, is_active=True).count(), 1)
+
+        res = self.client.get(reverse('new-to-fitness-plans'))  # anonymous: no Pro needed
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        for loc, expected in (('gym', 30), ('home', 29)):
+            plan = res.data[loc]
+            self.assertEqual(plan['location'], loc)
+            self.assertEqual(plan['exercise_count'], expected)
+            self.assertEqual([d['split_name'] for d in plan['schedule']], ['Push', 'Pull', 'Legs', 'Rest'])
+            for ex in plan['exercises']:
+                self.assertIsNotNone(ex['workout_id'])          # linked to the one catalog
+                self.assertTrue(ex['is_free'])
+        # Every plan row points at a catalog item that carries an external HX id
+        linked = WorkoutPlanExercise.objects.filter(plan__program='new_to_fitness')
+        self.assertEqual(linked.filter(workout__isnull=True).count(), 0)
+        self.assertEqual(linked.filter(workout__external_id__isnull=True).count(), 0)
+        # Plan exercises that exist in the new dataset serve HD video
+        bench = linked.filter(title='Chest Press', plan__location='gym').first()
+        self.assertIn('/vital-media/', bench.workout.video_url)
+        self.assertIn('/1080/', bench.workout.video_url_hd)
+
+    def test_unified_catalog_is_idempotent_and_sectioned(self):
+        from django.core.management import call_command
+        call_command('load_unified_dataset')
+        total = Workout.objects.exclude(external_id__isnull=True).count()
+        call_command('load_unified_dataset')
+        self.assertEqual(Workout.objects.exclude(external_id__isnull=True).count(), total)
+        self.assertEqual(Workout.objects.filter(external_id__isnull=False).values('title').distinct().count(),
+                         Workout.objects.filter(external_id__isnull=False).count())
+        for section in ('upper', 'lower', 'core'):
+            self.assertGreater(Workout.objects.filter(hykx_section=section).count(), 100)
+
     def test_seed_client_catalog_accuracy_and_network_images(self):
         from django.core.management import call_command
         call_command('seed_client_catalog')

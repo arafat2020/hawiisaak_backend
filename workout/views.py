@@ -8,7 +8,7 @@ from django.conf import settings as django_settings
 from django.db import transaction
 from django.db.models import Q, Count
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema, OpenApiResponse, OpenApiParameter
+from drf_spectacular.utils import extend_schema, extend_schema_field, inline_serializer, OpenApiResponse, OpenApiParameter
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from dashboard.permissions import CanAccessAdminAPI, can_access_admin_api
@@ -554,6 +554,7 @@ class WorkoutListView(APIView):
         parameters=[
             OpenApiParameter('body_region', str, description='all / upper_body / lower_body / core'),
             OpenApiParameter('region', str, description='Alias for body_region'),
+            OpenApiParameter('section', str, description='upper / lower / core / cardio (unified dataset section)'),
             OpenApiParameter('flag', str, description='home or gym'),
             OpenApiParameter('category', str, description='Category ID, slug, or name'),
             OpenApiParameter('equipment', int, description='Equipment ID'),
@@ -596,6 +597,10 @@ class WorkoutListView(APIView):
                 )
             if region_clean != 'all':
                 qs = qs.filter(category__body_region=region_clean)
+
+        section_param = (request.query_params.get('section') or '').lower().strip()
+        if section_param in {'upper', 'lower', 'core', 'cardio'}:
+            qs = qs.filter(hykx_section=section_param)
 
         if equipment:
             eq_clean = str(equipment).strip()
@@ -1957,6 +1962,14 @@ class NewToFitnessPlansView(APIView):
         qs = WorkoutPlan.objects.filter(
             is_active=True, location__iexact=location
         ).prefetch_related('exercises__workout__steps', 'plan_days__exercises__workout__steps', 'category')
+        # Explicit key: the free New to Fitness programme for this location.
+        explicit = qs.filter(program='new_to_fitness').order_by('id').first()
+        if explicit:
+            return explicit
+        import logging
+        logging.getLogger(__name__).warning(
+            "No WorkoutPlan with program='new_to_fitness' for location=%s; falling back to title lookup. "
+            "Run: python manage.py load_new_to_fitness_plans", location)
         if location.lower() == 'gym':
             preferred = (
                 qs.filter(title__iexact='Gym Workout Plan').first()
@@ -1975,6 +1988,14 @@ class NewToFitnessPlansView(APIView):
             or qs.first()
         )
 
+    @extend_schema(
+        tags=['New to Fitness'],
+        summary='Free New to Fitness plans (gym + home)',
+        responses={200: inline_serializer('NewToFitnessPlansResponse', fields={
+            'gym': WorkoutPlanDetailSerializer(allow_null=True),
+            'home': WorkoutPlanDetailSerializer(allow_null=True),
+        })},
+    )
     def get(self, request):
         gym_plan = self._pick_plan('gym')
         home_plan = self._pick_plan('home')

@@ -1,0 +1,18 @@
+new_id,new_name,closest_old_name,word_overlap
+HX1319,dumbbell alternating lying triceps extension,dumbbell lying triceps extension,0.8
+HX1320,cable upright seated row,cable upright row,0.75
+HX1321,cable rope pushdown,cable pushdown (with rope attachment),0.75
+HX1323,sled 45° wide-stance leg press,sled 45° leg wide press,0.83
+HX1324,dumbbell overhead front raise,dumbbell front raise,0.75
+HX1325,dumbbell rotational bent-over row,dumbbell palm rotational bent over row,0.83
+HX1328,dumbbell rotating reverse fly,dumbbell reverse fly,0.75
+HX1330,kneeling one-arm high cable row,cable one arm straight back high row (kneeling),0.75
+HX1331,standing calf raise,standing calf raise (on a staircase),0.75
+HX1336,dumbbell waiter curl,dumbbell waiter biceps curl,0.75
+HX1337,sled 45° single-leg press,sled 45° leg press,0.8
+HX1340,lever chest press v. 2,lever incline chest press v. 2,0.83
+HX1342,dumbbell bent-over one-arm triceps extension,dumbbell standing bent over one arm triceps extension,0.88
+HX1348,dumbbell lying one-arm rear delt raise,dumbbell lying one arm rear lateral raise,0.75
+HX1351,weighted close-grip chin-up,close grip chin-up,0.8
+HX1355,lying leg raise on bench,lying leg raise flat bench,0.8
+HX1359,barbell wide-grip bench press,barbell wide reverse grip bench press,0.83

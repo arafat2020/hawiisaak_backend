@@ -1,0 +1,51 @@
+plan_row_id,plan_exercise,status,catalog_id,catalog_name,note
+Resistance|Push|01,Alternating Dumbbell Bench Press,not_in_client_datasets,,,no matching exercise in the 2 client datasets - plan row skipped
+Resistance|Push|03,Chest Press,reviewed_match,HX0935,lever chest press,
+Resistance|Push|05,Dumbbell Alternating Shoulder Press,substitute,HX0659,dumbbell seated alternating press,
+Resistance|Push|07,Cable External Rotation,reviewed_match,HX0402,cable standing shoulder external rotation,
+Resistance|Push|08,Forward Lean Dips,reviewed_match,HX0431,chest dip,
+Resistance|Push|09,Assisted Dips,reviewed_match,HX0014,assisted kneeling chest dip,
+Resistance|Pull|02,Close-Grip Lat Pulldown,not_in_client_datasets,,,no matching exercise in the 2 client datasets - plan row skipped
+Resistance|Pull|03,Lat Pulldown,reviewed_match,HX0306,cable lat pulldown full range of motion,
+Resistance|Pull|04,Bent-Over Alternating Dumbbell Row,not_in_client_datasets,,,no matching exercise in the 2 client datasets - plan row skipped
+Resistance|Pull|07,Alternating Dumbbell Curl,reviewed_match,HX0462,dumbbell alternating biceps curl,
+Resistance|Pull|08,Alternating Hammer Curl,substitute,HX0466,dumbbell seated alternating hammer curl,
+Resistance|Pull|10,Alternating Superman,not_in_client_datasets,,,no matching exercise in the 2 client datasets - plan row skipped
+Resistance|Legs|06,Calf Press,reviewed_match,HX0934,lever calf press,
+Resistance|Legs|08,Front Plank (from toes),not_in_client_datasets,,,no matching exercise in the 2 client datasets - plan row skipped
+Resistance|Legs|10,Crunch,not_in_client_datasets,,,no matching exercise in the 2 client datasets - plan row skipped
+Home / Minimal Equipment|Push|01,Alternating Dumbbell Bench Press,not_in_client_datasets,,,no matching exercise in the 2 client datasets - plan row skipped
+Home / Minimal Equipment|Push|05,Dumbbell Alternating Shoulder Press,substitute,HX0659,dumbbell seated alternating press,
+Home / Minimal Equipment|Push|07,Forward Lean Dips,reviewed_match,HX0431,chest dip,
+Home / Minimal Equipment|Pull|03,Bent-Over Alternating Dumbbell Row,not_in_client_datasets,,,no matching exercise in the 2 client datasets - plan row skipped
+Home / Minimal Equipment|Pull|06,Alternating Dumbbell Curl,reviewed_match,HX0462,dumbbell alternating biceps curl,
+Home / Minimal Equipment|Pull|07,Alternating Hammer Curl,substitute,HX0466,dumbbell seated alternating hammer curl,
+Home / Minimal Equipment|Pull|09,Alternating Superman,not_in_client_datasets,,,no matching exercise in the 2 client datasets - plan row skipped
+Home / Minimal Equipment|Pull|10,Back Raise,substitute,HX0839,hyperextension,
+Home / Minimal Equipment|Legs|08,Front Plank (from toes),not_in_client_datasets,,,no matching exercise in the 2 client datasets - plan row skipped
+Home / Minimal Equipment|Legs|10,Crunch,not_in_client_datasets,,,no matching exercise in the 2 client datasets - plan row skipped
+Resistance|Legs|01,Reverse Crunch,replaced_by_proposal,,Dumbbell Goblet Squat,PROPOSED fix - awaiting client approval
+Resistance|Legs|02,Alternating Heel Touch,replaced_by_proposal,,Dumbbell Lunge,PROPOSED fix - awaiting client approval
+Resistance|Legs|03,Cross Crunch,replaced_by_proposal,,Dumbbell Romanian Deadlift,PROPOSED fix - awaiting client approval
+Resistance|Legs|04,Front Plank (from knees),replaced_by_proposal,,Glute Bridge,PROPOSED fix - awaiting client approval
+Resistance|Legs|05,Front Plank (from toes),replaced_by_proposal,,Dumbbell Step-Up,PROPOSED fix - awaiting client approval
+Resistance|Legs|06,Side-Plank (from knees),replaced_by_proposal,,Calf Press,PROPOSED fix - awaiting client approval
+Resistance|Legs|07,Bent Knee Sit-Up,replaced_by_proposal,,Reverse Crunch,PROPOSED fix - awaiting client approval
+Resistance|Legs|08,Bent-Knee Crunch,replaced_by_proposal,,Front Plank (from toes),PROPOSED fix - awaiting client approval
+Resistance|Legs|09,Crunch,replaced_by_proposal,,Alternating Heel Touch,PROPOSED fix - awaiting client approval
+Resistance|Legs|10,Calf Press,replaced_by_proposal,,Crunch,PROPOSED fix - awaiting client approval
+Home / Minimal Equipment|Push|02,Barbell Bench Press,replaced_by_proposal,,Push-Up,PROPOSED fix - awaiting client approval
+Home / Minimal Equipment|Push|08,Assisted Dips,replaced_by_proposal,,Triceps Dips on Floor,PROPOSED fix - awaiting client approval
+Home / Minimal Equipment|Pull|01,Assisted Pull-Up,replaced_by_proposal,,Bodyweight Standing Row,PROPOSED fix - awaiting client approval
+Home / Minimal Equipment|Pull|04,Bent-Over Barbell Row,replaced_by_proposal,,Dumbbell One-Arm Bent-Over Row,PROPOSED fix - awaiting client approval
+Home / Minimal Equipment|Pull|08,Barbell Curl,replaced_by_proposal,,Dumbbell Biceps Curl,PROPOSED fix - awaiting client approval
+Home / Minimal Equipment|Legs|01,Reverse Crunch,replaced_by_proposal,,Dumbbell Goblet Squat,PROPOSED fix - awaiting client approval
+Home / Minimal Equipment|Legs|02,Alternating Heel Touch,replaced_by_proposal,,Dumbbell Lunge,PROPOSED fix - awaiting client approval
+Home / Minimal Equipment|Legs|03,Cross Crunch,replaced_by_proposal,,Dumbbell Romanian Deadlift,PROPOSED fix - awaiting client approval
+Home / Minimal Equipment|Legs|04,Front Plank (from knees),replaced_by_proposal,,Glute Bridge,PROPOSED fix - awaiting client approval
+Home / Minimal Equipment|Legs|05,Front Plank (from toes),replaced_by_proposal,,Dumbbell Step-Up,PROPOSED fix - awaiting client approval
+Home / Minimal Equipment|Legs|06,Side-Plank (from knees),replaced_by_proposal,,Standing Calf Raise,PROPOSED fix - awaiting client approval
+Home / Minimal Equipment|Legs|07,Bent Knee Sit-Up,replaced_by_proposal,,Reverse Crunch,PROPOSED fix - awaiting client approval
+Home / Minimal Equipment|Legs|08,Bent-Knee Crunch,replaced_by_proposal,,Front Plank (from toes),PROPOSED fix - awaiting client approval
+Home / Minimal Equipment|Legs|09,Crunch,replaced_by_proposal,,Alternating Heel Touch,PROPOSED fix - awaiting client approval
+Home / Minimal Equipment|Legs|10,Calf Raise - Seated,replaced_by_proposal,,Crunch,PROPOSED fix - awaiting client approval

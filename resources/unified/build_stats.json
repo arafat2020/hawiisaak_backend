@@ -1,0 +1,27 @@
+{
+  "total": 1359,
+  "from_old": 1324,
+  "dropped_old_duplicates": 6,
+  "from_new": 200,
+  "new_merged_into_old": 159,
+  "new_added": 41,
+  "bespoke_only_created": 0,
+  "planner_only_added": 0,
+  "by_source": {
+    "gymvisual": 1159,
+    "vital": 200
+  },
+  "by_section": {
+    "core": 174,
+    "lower": 293,
+    "upper": 861,
+    "cardio": 31
+  },
+  "by_primary_media": {
+    "gif": 1159,
+    "video": 200
+  },
+  "in_new_to_fitness": 33,
+  "plan_rows": 59,
+  "possible_duplicates": 17
+}

@@ -119,6 +119,26 @@ def resolve_workout_image(obj, request=None):
     return pick_workout_network_image(title=title, muscle_group=muscles, body_region=body_region)
 
 
+def resolve_workout_videos(obj, request=None):
+    """All available mp4 qualities for a workout: {'480': url|None, '1080': url|None, '4k': url|None}."""
+    def absolute(url):
+        url = (url or '').strip()
+        if url and request and url.startswith('/'):
+            return request.build_absolute_uri(url)
+        return url or None
+    return {
+        '480': absolute(getattr(obj, 'video_url_480', '')),
+        '1080': absolute(getattr(obj, 'video_url_hd', '')),
+        '4k': absolute(getattr(obj, 'video_url_4k', '')),
+    }
+
+
+VIDEOS_SCHEMA = extend_schema_field({
+    'type': 'object', 'nullable': True,
+    'properties': {q: {'type': 'string', 'nullable': True} for q in ('480', '1080', '4k')},
+})
+
+
 def resolve_workout_video(obj, request=None):
     if not obj:
         return None
@@ -313,6 +333,7 @@ class WorkoutDetailSerializer(serializers.ModelSerializer):
     log_type = serializers.SerializerMethodField()
     image = serializers.SerializerMethodField()
     video = serializers.SerializerMethodField()
+    videos = serializers.SerializerMethodField()
     steps = WorkoutStepSerializer(many=True, read_only=True)
     instructions = serializers.SerializerMethodField()
     is_bookmarked = serializers.SerializerMethodField()
@@ -331,7 +352,22 @@ class WorkoutDetailSerializer(serializers.ModelSerializer):
             'muscles', 'difficulty', 'exercise_type', 'sets', 'reps', 'rest',
             'level', 'flag', 'duration_minutes', 'steps', 'instructions',
             'equipment_details', 'recommendation', 'is_bookmarked',
+            'hykx_section', 'video_hd', 'videos', 'attribution', 'external_id', 'source',
         ]
+
+    video_hd = serializers.SerializerMethodField()
+
+    @VIDEOS_SCHEMA
+    def get_videos(self, obj):
+        return resolve_workout_videos(obj, self.context.get('request'))
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_video_hd(self, obj):
+        url = (obj.video_url_hd or '').strip()
+        request = self.context.get('request')
+        if url and request and url.startswith('/'):
+            return request.build_absolute_uri(url)
+        return url or None
 
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_image(self, obj):
@@ -343,6 +379,8 @@ class WorkoutDetailSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.CharField())
     def get_description(self, obj):
+        if obj.exercise_description:
+            return obj.exercise_description
         first_step = obj.steps.first()
         if first_step and first_step.description:
             return first_step.description
@@ -550,12 +588,20 @@ class WorkoutPlanExerciseSerializer(serializers.ModelSerializer):
     sets = serializers.SerializerMethodField()
     reps = serializers.SerializerMethodField()
     rest = serializers.SerializerMethodField()
+    video = serializers.SerializerMethodField()
+    video_hd = serializers.SerializerMethodField()
+    videos = serializers.SerializerMethodField()
+    difficulty = serializers.SerializerMethodField()
+    hykx_section = serializers.SerializerMethodField()
+    attribution = serializers.SerializerMethodField()
+    is_free = serializers.SerializerMethodField()
 
     class Meta:
         model = WorkoutPlanExercise
         fields = [
             'id', 'order', 'title', 'subtitle', 'target_muscles', 'description',
             'time_seconds', 'time_display', 'workout_id', 'image',
+            'video', 'video_hd', 'videos', 'difficulty', 'hykx_section', 'attribution', 'is_free',
             'instructions', 'sets', 'reps', 'rest',
             'plan_day', 'day_number', 'day_name', 'muscle_group',
             'difficulty_level', 'ulc', 'movement_pattern', 'modality', 'joint',
@@ -564,6 +610,43 @@ class WorkoutPlanExerciseSerializer(serializers.ModelSerializer):
     @extend_schema_field(serializers.CharField())
     def get_time_display(self, obj):
         return f"{obj.time_seconds}s"
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_video(self, obj):
+        return resolve_workout_video(getattr(obj, 'workout', None), self.context.get('request'))
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_video_hd(self, obj):
+        w = getattr(obj, 'workout', None)
+        url = (getattr(w, 'video_url_hd', '') or '').strip() if w else ''
+        request = self.context.get('request')
+        if url and request and url.startswith('/'):
+            return request.build_absolute_uri(url)
+        return url or None
+
+    @VIDEOS_SCHEMA
+    def get_videos(self, obj):
+        w = getattr(obj, 'workout', None)
+        return resolve_workout_videos(w, self.context.get('request')) if w else None
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_difficulty(self, obj):
+        w = getattr(obj, 'workout', None)
+        return w.level if w else (obj.difficulty_level or '').lower() or None
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_hykx_section(self, obj):
+        w = getattr(obj, 'workout', None)
+        return (w.hykx_section if w and w.hykx_section else (obj.ulc or '').lower()) or None
+
+    @extend_schema_field(serializers.CharField())
+    def get_attribution(self, obj):
+        w = getattr(obj, 'workout', None)
+        return w.attribution if w else ''
+
+    @extend_schema_field(serializers.BooleanField())
+    def get_is_free(self, obj):
+        return True  # exercises inside a New to Fitness plan are always free
 
     @extend_schema_field(serializers.IntegerField(allow_null=True))
     def get_workout_id(self, obj):
@@ -1381,6 +1464,7 @@ class FitTrackWorkoutListSerializer(serializers.ModelSerializer):
     thumbnail_url = serializers.SerializerMethodField()
     image = serializers.SerializerMethodField()
     video = serializers.SerializerMethodField()
+    videos = serializers.SerializerMethodField()
     category = serializers.SerializerMethodField()
     body_part = serializers.SerializerMethodField()
     body_region = serializers.SerializerMethodField()
@@ -1393,7 +1477,7 @@ class FitTrackWorkoutListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Workout
         fields = [
-            'id', 'name', 'title', 'slug', 'thumbnail_url', 'image', 'video',
+            'id', 'name', 'title', 'slug', 'thumbnail_url', 'image', 'video', 'videos',
             'category', 'body_part', 'body_region', 'sets', 'reps', 'rest',
             'duration_minutes', 'calories', 'difficulty', 'level',
             'target_muscles', 'equipment_requirements', 'equipment_names',
@@ -1411,6 +1495,10 @@ class FitTrackWorkoutListSerializer(serializers.ModelSerializer):
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_video(self, obj):
         return resolve_workout_video(obj, self.context.get('request'))
+
+    @VIDEOS_SCHEMA
+    def get_videos(self, obj):
+        return resolve_workout_videos(obj, self.context.get('request'))
 
     @extend_schema_field(serializers.DictField(allow_null=True))
     def get_category(self, obj):

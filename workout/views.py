@@ -423,7 +423,10 @@ class CategoryListCreateView(APIView):
 
     @extend_schema(responses={200: CategorySerializer(many=True)})
     def get(self, request):
-        return Response(CategorySerializer(Category.objects.all(), many=True).data)
+        qs = Category.objects.all()
+        if not can_access_admin_api(request.user):
+            qs = qs.filter(workouts__is_active=True).distinct()
+        return Response(CategorySerializer(qs, many=True).data)
 
     @extend_schema(request=CategorySerializer, responses={201: CategorySerializer})
     def post(self, request):
@@ -486,6 +489,8 @@ class EquipmentListCreateView(APIView):
     )
     def get(self, request):
         qs = Equipment.objects.all().select_related('category').prefetch_related('workouts')
+        if not can_access_admin_api(request.user):
+            qs = qs.filter(workouts__is_active=True).distinct()
         category = request.query_params.get('category')
         search = request.query_params.get('search')
 
@@ -833,7 +838,7 @@ class WorkoutDetailView(APIView):
 
     @extend_schema(responses={200: WorkoutDetailSerializer})
     def get(self, request, pk):
-        workout = Workout.objects.prefetch_related('equipment', 'steps', 'bookmarks').filter(pk=pk).first()
+        workout = Workout.objects.prefetch_related('equipment', 'steps', 'bookmarks').filter(pk=pk, is_active=True).first()
         if not workout:
             return Response({'detail': 'Workout not found.'}, status=status.HTTP_404_NOT_FOUND)
 
@@ -856,7 +861,7 @@ class ScanWorkoutDetailView(APIView):
 
     @extend_schema(responses={200: WorkoutDetailSerializer})
     def get(self, request, pk):
-        workout = Workout.objects.prefetch_related('equipment', 'steps', 'bookmarks').filter(pk=pk).first()
+        workout = Workout.objects.prefetch_related('equipment', 'steps', 'bookmarks').filter(pk=pk, is_active=True).first()
         if not workout:
             return Response({'detail': 'Workout not found.'}, status=status.HTTP_404_NOT_FOUND)
 
@@ -927,7 +932,7 @@ class BookmarkToggleView(APIView):
     @extend_schema(responses={200: OpenApiResponse(description='Bookmark toggled.')})
     def post(self, request, pk):
         try:
-            workout = Workout.objects.get(pk=pk)
+            workout = Workout.objects.get(pk=pk, is_active=True)
         except Workout.DoesNotExist:
             return Response({'detail': 'Not found.'}, status=status.HTTP_404_NOT_FOUND)
 
@@ -1476,7 +1481,7 @@ class WorkoutSessionStartView(APIView):
                 title = plan.title
 
         if workout_id and not plan:
-            workout = Workout.objects.filter(pk=workout_id).first()
+            workout = Workout.objects.filter(pk=workout_id, is_active=True).first()
             if workout:
                 title = workout.title
 
@@ -1495,16 +1500,16 @@ class WorkoutSessionStartView(APIView):
             for p_ex in plan.exercises.all().order_by('order'):
                 # Search by exact or partial match
                 w = (
-                    Workout.objects.filter(title__iexact=p_ex.title).first()
-                    or Workout.objects.filter(title__icontains=p_ex.title).first()
+                    Workout.objects.filter(is_active=True, title__iexact=p_ex.title).first()
+                    or Workout.objects.filter(is_active=True, title__icontains=p_ex.title).first()
                 )
                 if not w:
                     cleaned_title = p_ex.title.replace('-', ' ')
-                    w = Workout.objects.filter(title__icontains=cleaned_title).first()
+                    w = Workout.objects.filter(is_active=True, title__icontains=cleaned_title).first()
                 if not w:
                     words = [part for part in p_ex.title.replace('-', ' ').split() if len(part) >= 4]
                     for word in words:
-                        w = Workout.objects.filter(title__icontains=word).first()
+                        w = Workout.objects.filter(is_active=True, title__icontains=word).first()
                         if w:
                             break
                 if not w:
@@ -1513,7 +1518,7 @@ class WorkoutSessionStartView(APIView):
                     exercises_to_add.append((w, p_ex.time_seconds, p_ex.title, p_ex.subtitle))
         elif exercise_ids:
             for eid in exercise_ids:
-                w = Workout.objects.filter(pk=eid).first()
+                w = Workout.objects.filter(pk=eid, is_active=True).first()
                 if w:
                     sub = ' • '.join(w.target_muscles[:2]) if w.target_muscles else ''
                     exercises_to_add.append((w, 45, w.title, sub))
@@ -1619,7 +1624,7 @@ class WorkoutSessionAddExerciseView(APIView):
 
         exercise_id = request.data.get('exercise_id')
         try:
-            exercise = Workout.objects.get(pk=exercise_id)
+            exercise = Workout.objects.get(pk=exercise_id, is_active=True)
         except Workout.DoesNotExist:
             return Response({'detail': 'Exercise not found.'}, status=status.HTTP_404_NOT_FOUND)
 
@@ -2796,7 +2801,7 @@ class FitTrackCategoryListView(APIView):
                 qs = qs.filter(body_region=region)
 
         core_slugs = ['shoulders', 'chest', 'back', 'arms', 'legs', 'core']
-        categories = list(qs)
+        categories = [c for c in qs if c.workout_count]
         categories.sort(key=lambda c: (core_slugs.index(c.slug) if c.slug in core_slugs else 99, c.name))
 
         serializer = FitTrackCategorySerializer(categories, many=True)
@@ -3301,7 +3306,7 @@ class WorkoutSessionRecordView(APIView):
         exercises_data = data.get('exercises', [])
 
         plan = WorkoutPlan.objects.filter(pk=plan_id).first() if plan_id else None
-        workout = Workout.objects.filter(pk=workout_id).first() if workout_id else None
+        workout = Workout.objects.filter(pk=workout_id, is_active=True).first() if workout_id else None
 
         title = data.get('title') or (
             f"{plan.title} - {workout_day}" if plan and workout_day else (

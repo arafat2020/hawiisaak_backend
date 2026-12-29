@@ -268,7 +268,10 @@ class ClientRequirementsBackendTestCase(TestCase):
 
         res = self.client.get(reverse('new-to-fitness-plans'))  # anonymous: no Pro needed
         self.assertEqual(res.status_code, status.HTTP_200_OK)
-        for loc, expected in (('gym', 30), ('home', 29)):
+        from workout import unified_dataset as ud
+        beginners = [r for r in ud.load_unified() if r['difficulty'] == 'beginner']
+        home = [r for r in beginners if r['equipment'] in ('body weight', 'dumbbell', 'kettlebell')]
+        for loc, expected in (('gym', len(beginners)), ('home', len(home))):
             plan = res.data[loc]
             self.assertEqual(plan['location'], loc)
             self.assertEqual(plan['exercise_count'], expected)
@@ -280,10 +283,9 @@ class ClientRequirementsBackendTestCase(TestCase):
         linked = WorkoutPlanExercise.objects.filter(plan__program='new_to_fitness')
         self.assertEqual(linked.filter(workout__isnull=True).count(), 0)
         self.assertEqual(linked.filter(workout__external_id__isnull=True).count(), 0)
-        # Plan exercises that exist in the new dataset serve HD video
-        bench = linked.filter(title='Chest Press', plan__location='gym').first()
-        self.assertIn('/vital-media/', bench.workout.video_url)
-        self.assertIn('/1080/', bench.workout.video_url_hd)
+        for ex in linked:
+            self.assertEqual(ex.workout.level, 'beginner')
+            self.assertIn('/vital-media/', ex.workout.video_url_hd)
 
     def test_unified_catalog_is_idempotent_and_sectioned(self):
         from django.core.management import call_command
@@ -293,8 +295,13 @@ class ClientRequirementsBackendTestCase(TestCase):
         self.assertEqual(Workout.objects.exclude(external_id__isnull=True).count(), total)
         self.assertEqual(Workout.objects.filter(external_id__isnull=False).values('title').distinct().count(),
                          Workout.objects.filter(external_id__isnull=False).count())
+        # VA.json is the whole catalog: nothing else stays active
+        active = Workout.objects.filter(is_active=True)
+        self.assertEqual(active.count(), 200)
+        self.assertEqual(active.filter(source='vital').count(), 200)
+        self.assertFalse(Workout.objects.get(pk=self.workout.pk).is_active)
         for section in ('upper', 'lower', 'core'):
-            self.assertGreater(Workout.objects.filter(hykx_section=section).count(), 100)
+            self.assertTrue(active.filter(hykx_section=section).exists())
 
     def test_seed_client_catalog_accuracy_and_network_images(self):
         from django.core.management import call_command

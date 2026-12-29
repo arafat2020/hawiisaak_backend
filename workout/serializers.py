@@ -220,7 +220,7 @@ def resolve_category_image(obj, request=None):
 class EquipmentSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
     image_upload = serializers.ImageField(write_only=True, required=False)
-    linked_exercises = serializers.IntegerField(source='workouts.count', read_only=True)
+    linked_exercises = serializers.SerializerMethodField()
     category_name = serializers.CharField(source='category.name', read_only=True, allow_null=True)
     recommended_exercises = serializers.SerializerMethodField()
 
@@ -236,6 +236,10 @@ class EquipmentSerializer(serializers.ModelSerializer):
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_image(self, obj):
         return resolve_equipment_image(obj, self.context.get('request'))
+
+    @extend_schema_field(serializers.IntegerField())
+    def get_linked_exercises(self, obj):
+        return obj.workouts.filter(is_active=True).count()
 
     @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_recommended_exercises(self, obj):

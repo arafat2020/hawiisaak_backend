@@ -1,27 +1,21 @@
 {
-  "total": 1359,
-  "from_old": 1324,
-  "dropped_old_duplicates": 6,
-  "from_new": 200,
-  "new_merged_into_old": 159,
-  "new_added": 41,
-  "bespoke_only_created": 0,
-  "planner_only_added": 0,
-  "by_source": {
-    "gymvisual": 1159,
-    "vital": 200
+  "total": 200,
+  "by_difficulty": {
+    "intermediate": 99,
+    "beginner": 87,
+    "advanced": 14
   },
   "by_section": {
-    "core": 174,
-    "lower": 293,
-    "upper": 861,
-    "cardio": 31
+    "upper": 138,
+    "lower": 45,
+    "core": 14,
+    "cardio": 3
   },
-  "by_primary_media": {
-    "gif": 1159,
-    "video": 200
-  },
-  "in_new_to_fitness": 33,
-  "plan_rows": 59,
-  "possible_duplicates": 17
+  "in_new_to_fitness": 87,
+  "missing_thumbnail": 0,
+  "missing_video": {
+    "480": 52,
+    "1080": 0,
+    "4k": 2
+  }
 }

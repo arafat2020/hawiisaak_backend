@@ -1,4 +1,4 @@
-"""Load resources/unified/exercises.unified.json into Workout / WorkoutStep / Equipment."""
+"""Load resources/unified/exercises.unified.json (VA.json only) into Workout / WorkoutStep / Equipment."""
 import re
 
 from django.core.management.base import BaseCommand
@@ -6,7 +6,7 @@ from django.db import transaction
 
 from workout import unified_dataset as ud
 from workout.image_catalog import pick_equipment_network_image, pick_workout_network_image
-from workout.models import Category, Equipment, Workout, WorkoutPlanExercise, WorkoutStep
+from workout.models import Category, Equipment, Workout, WorkoutPlan, WorkoutPlanExercise, WorkoutStep
 
 BODY_PART_CATEGORY = {
     'chest': 'Chest', 'shoulders': 'Shoulders', 'neck': 'Shoulders', 'back': 'Back',
@@ -37,7 +37,7 @@ def display_title(name):
 
 
 class Command(BaseCommand):
-    help = 'Load the unified exercise catalog (exercises.unified.json) into the database (idempotent).'
+    help = 'Load the VA.json exercise catalog into the database and hide all other exercises (idempotent).'
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -64,12 +64,11 @@ class Command(BaseCommand):
             return e
 
         by_ext = {w.external_id: w for w in Workout.objects.exclude(external_id__isnull=True)}
-        by_title, by_key = {}, {}
+        by_title = {}
         for w in Workout.objects.filter(external_id__isnull=True).order_by('-id'):
-            by_title[w.title.strip().lower()] = w   # lowest id wins (iterated descending)
-            by_key[ud.name_key(w.title)] = w
+            by_title[ud_name(w.title)] = w   # lowest id wins (iterated descending)
 
-        created = updated = backfilled = 0
+        created = updated = 0
         for r in records:
             title = display_title(r['name'])
             section = r['hykx_section']
@@ -80,7 +79,7 @@ class Command(BaseCommand):
             eq_raw = r['equipment']
             media = r['media']
             vids = media['video']
-            video_url = vids.get('480') or vids.get('1080') or media.get('gif') or ''
+            video_url = vids.get('480') or vids.get('1080') or ''
             video_hd = vids.get('1080') or vids.get('4k') or ''
             thumb = media.get('thumbnail') or ''
             image_url = thumb or pick_workout_network_image(title=title, muscle_group=' '.join(muscles),
@@ -90,18 +89,16 @@ class Command(BaseCommand):
 
             w = by_ext.get(r['id'])
             if w is None:
-                w = by_title.pop(title.lower(), None) or by_key.get(ud.name_key(title))
+                w = by_title.pop(ud_name(title), None)
                 if w is not None:
-                    by_key.pop(ud.name_key(w.title), None)
-                    by_title.pop(w.title.strip().lower(), None)
                     w.title = title
-                    backfilled += 1
             is_new = w is None
             if is_new:
                 w = Workout(title=title, duration_minutes=15, calories=120, is_active=True,
                             sets='3' if is_plank else '3-4', reps='30s-60s' if is_plank else '10-12',
                             rest='45s' if is_plank else '60s')
             w.external_id = r['id']
+            w.is_active = True
             w.source = r['source']
             w.hykx_section = section
             w.exercise_type = r['exercise_type'] or ''
@@ -115,13 +112,11 @@ class Command(BaseCommand):
             w.video_url_480 = vids.get('480') or ''
             w.video_url_4k = vids.get('4k') or ''
             w.image_url = image_url
-            w.movement_type = r['movement_type'] or ''
-            w.joint_type = r['joint_type'] or ''
-            w.modality = r['modality'] or ''
+            w.movement_type = w.joint_type = w.modality = ''
             w.attribution = r['attribution'] or ''
             w.is_free = bool(r['is_free'])
             w.save()
-            w.equipment.add(equipment_obj(eq_raw))
+            w.equipment.set([equipment_obj(eq_raw)])
 
             if steps:
                 current = list(w.steps.order_by('order').values_list('description', flat=True))
@@ -132,25 +127,30 @@ class Command(BaseCommand):
             created += is_new
             updated += not is_new
 
-        # Retire legacy duplicates: rows without an external_id whose name matches a catalog record.
-        # Plan rows are re-pointed to the catalog row; the legacy row is only deactivated (history kept).
-        catalog = {}
-        for w in Workout.objects.exclude(external_id__isnull=True).order_by('-id'):
-            catalog[ud.name_key(w.title)] = w
-        retired = 0
-        for legacy in Workout.objects.filter(external_id__isnull=True, is_active=True):
-            target_w = catalog.get(ud.name_key(legacy.title.replace('\u0412\u00b0', '\u00b0')))
-            if target_w is None:
-                continue
-            WorkoutPlanExercise.objects.filter(workout=legacy).update(workout=target_w)
-            legacy.is_active = False
-            legacy.save(update_fields=['is_active'])
-            retired += 1
-        remaining = Workout.objects.filter(external_id__isnull=True, is_active=True).count()
+        # VA.json is the whole catalog: hide every other exercise. Rows are only deactivated,
+        # so users' logs, sessions and bookmarks are kept.
+        catalog_ids = [r['id'] for r in records]
+        # Plan rows pointing at an old copy of a catalog exercise move to the catalog row.
+        catalog = {ud_name(w.title): w for w in Workout.objects.filter(external_id__in=catalog_ids)}
+        for old in Workout.objects.exclude(external_id__in=catalog_ids):
+            match = catalog.get(ud_name(old.title))
+            if match:
+                WorkoutPlanExercise.objects.filter(workout=old).update(workout=match)
+        retired = Workout.objects.exclude(external_id__in=catalog_ids).filter(is_active=True).update(is_active=False)
+
+        # Plans that still use anything outside the catalog are hidden too.
+        stale = [
+            p.id for p in WorkoutPlan.objects.filter(is_active=True)
+            if not p.exercises.exists()
+            or p.exercises.exclude(workout__is_active=True, workout__external_id__in=catalog_ids).exists()
+        ]
+        WorkoutPlan.objects.filter(id__in=stale).update(is_active=False)
 
         self.stdout.write(self.style.SUCCESS(
-            f'Retired {retired} legacy duplicate rows; {remaining} active rows are not part of the dataset '
-            f'(hand-made app content such as yoga/mobility/demo).'))
-        self.stdout.write(self.style.SUCCESS(
-            f'Unified catalog loaded: {len(records)} records ({created} created, {updated} updated, '
-            f'{backfilled} existing rows adopted by title).'))
+            f'Catalog loaded: {len(records)} exercises ({created} created, {updated} updated). '
+            f'Deactivated {retired} other exercises and {len(stale)} plans. '
+            f'Now run: python manage.py load_new_to_fitness_plans'))
+
+
+def ud_name(title):
+    return ' '.join(re.sub(r'[^a-z0-9]+', ' ', title.lower()).split())

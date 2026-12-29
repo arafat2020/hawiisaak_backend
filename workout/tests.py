@@ -18,7 +18,8 @@ from workout.models import (
     WorkoutSessionSet, WorkoutSessionCardio,
     WorkoutPlan, WorkoutPlanExercise, WorkoutPlanLog,
 )
-from dashboard.models import ScanLog
+import cloudinary
+from dashboard.models import ScanLog, UserSubscription
 
 User = get_user_model()
 
@@ -50,6 +51,23 @@ class HawiisaacFlowTests(APITestCase):
             is_active=True,
             is_verified=True,
         )
+
+        # user1 is a HYKX Pro subscriber so the flow tests are not blocked by the paywall
+        # (paywall behaviour itself is covered by dedicated tests).
+        UserSubscription.objects.create(user=self.user1, status='active', payment_source='manual')
+
+        # Cloudinary is not configured in the test environment: use dummy credentials and stub uploads.
+        cloudinary.config(cloud_name='test-cloud', api_key='test-key', api_secret='test-secret')
+        upload_patcher = patch(
+            'cloudinary.uploader.upload',
+            side_effect=lambda *a, **k: {
+                'public_id': 'test/image', 'version': 1, 'type': 'upload',
+                'resource_type': 'image', 'format': 'jpg',
+                'secure_url': 'https://res.cloudinary.com/test-cloud/image/upload/v1/test/image.jpg',
+            },
+        )
+        upload_patcher.start()
+        self.addCleanup(upload_patcher.stop)
 
         # JWT tokens
         token1 = RefreshToken.for_user(self.user1)

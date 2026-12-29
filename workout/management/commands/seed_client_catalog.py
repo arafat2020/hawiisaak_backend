@@ -435,7 +435,13 @@ class Command(BaseCommand):
         dataset_dir = os.path.join(resources_dir, 'exercises-dataset-main')
         dataset_json_path = os.path.join(dataset_dir, 'data', 'exercises.json')
         dataset_titles = set()
-        if os.path.exists(dataset_json_path):
+        from workout import unified_dataset as _ud
+        if _ud.UNIFIED_JSON.exists():
+            # Single global dataset: load it instead of the legacy exercises.json.
+            from django.core.management import call_command
+            call_command('load_unified_dataset', stdout=self.stdout)
+            dataset_titles = {r['name'].strip().lower() for r in _ud.load_unified()}
+        elif os.path.exists(dataset_json_path):
             import json
 
             with open(dataset_json_path, encoding='utf-8') as fp:
@@ -742,6 +748,11 @@ class Command(BaseCommand):
                 pe.workout = w
                 pe.save(update_fields=['workout'])
                 linked_pe += 1
+
+        if _ud.UNIFIED_JSON.exists():
+            # Rebuild the free New to Fitness plans from bespoke_workout_plans.xlsx, linked to the unified catalog
+            from django.core.management import call_command as _call
+            _call('load_new_to_fitness_plans', stdout=self.stdout)
 
         # Summary stats
         upper_cnt = Workout.objects.filter(is_active=True, category__body_region='upper_body').count()

@@ -23,4 +23,5 @@ urlpatterns = [
     # Local assets & exercise dataset media (works with DEBUG=True or False)
     re_path(r'^assets/(?P<path>.*)$', serve, {'document_root': settings.BASE_DIR / 'assets'}),
     re_path(r'^dataset-media/(?P<path>.*)$', serve, {'document_root': settings.BASE_DIR / 'resources' / 'exercises-dataset-main'}),
+    re_path(r'^vital-media/(?P<path>.*)$', serve, {'document_root': settings.BASE_DIR / 'resources' / 'vitalanimations_4k'}),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

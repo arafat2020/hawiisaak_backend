@@ -238,6 +238,8 @@ class BespokePlansAndFeaturesTestCase(APITestCase):
     # 2. Workout Session Direct Recording Tests
     def test_record_completed_workout_session(self):
         self.client.force_authenticate(user=self.user1)
+        from dashboard.models import UserSubscription
+        UserSubscription.objects.create(user=self.user1, status='active')
         url = '/api/workout-sessions/record/'
         payload = {
             'plan_id': self.gym_plan.id,

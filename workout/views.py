@@ -22,6 +22,7 @@ from .models import (
     EducationalContent, WorkoutSession, WorkoutSessionExercise,
     WorkoutSessionSet, WorkoutSessionCardio, PersonalRecord,
 )
+from .equipment_catalog import GROUP_BY_TITLE, scan_alias
 from .serializers import (
     resolve_equipment_image, resolve_workout_image,
     CategorySerializer, EquipmentSerializer,
@@ -39,6 +40,7 @@ from .serializers import (
 from dashboard.models import ScanLog
 from .services import (
     check_workout_access,
+    pick_free_plan,
     get_scan_quota,
     build_ai_workout_plan,
     build_progress_activities,
@@ -498,11 +500,12 @@ class EquipmentListCreateView(APIView):
             if category.isdigit():
                 qs = qs.filter(category_id=int(category))
             else:
-                qs = qs.filter(category__name__iexact=category)
+                group = [t for t, g in GROUP_BY_TITLE.items() if g.lower() == category.lower()]
+                qs = qs.filter(title__in=group) if group else qs.filter(category__name__iexact=category)
         if search:
             qs = qs.filter(Q(title__icontains=search) | Q(description__icontains=search))
 
-        return Response(EquipmentSerializer(qs, many=True).data)
+        return Response(EquipmentSerializer(qs.order_by('title'), many=True, context={'request': request}).data)
 
     @extend_schema(request=EquipmentSerializer, responses={201: EquipmentSerializer})
     def post(self, request):
@@ -528,7 +531,7 @@ class EquipmentDetailView(APIView):
         obj = self.get_object(pk)
         if not obj:
             return Response({'detail': 'Not found.'}, status=status.HTTP_404_NOT_FOUND)
-        return Response(EquipmentSerializer(obj).data)
+        return Response(EquipmentSerializer(obj, context={'request': request}).data)
 
     @extend_schema(request=EquipmentSerializer, responses={200: EquipmentSerializer})
     def put(self, request, pk):
@@ -842,16 +845,6 @@ class WorkoutDetailView(APIView):
         if not workout:
             return Response({'detail': 'Workout not found.'}, status=status.HTTP_404_NOT_FOUND)
 
-        denied = check_workout_access(
-            request,
-            source=request.query_params.get('access_source'),
-            plan_id=request.query_params.get('plan_id'),
-            scan_id=request.query_params.get('scan_id'),
-            workout_id=workout.id,
-        )
-        if denied is not None:
-            return denied
-
         return Response(WorkoutDetailSerializer(workout, context={'request': request}).data)
 
 
@@ -864,16 +857,6 @@ class ScanWorkoutDetailView(APIView):
         workout = Workout.objects.prefetch_related('equipment', 'steps', 'bookmarks').filter(pk=pk, is_active=True).first()
         if not workout:
             return Response({'detail': 'Workout not found.'}, status=status.HTTP_404_NOT_FOUND)
-
-        denied = check_workout_access(
-            request,
-            source=request.query_params.get('access_source'),
-            plan_id=request.query_params.get('plan_id'),
-            scan_id=request.query_params.get('scan_id'),
-            workout_id=workout.id,
-        )
-        if denied is not None:
-            return denied
 
         return Response(WorkoutDetailSerializer(workout, context={'request': request}).data)
 
@@ -967,6 +950,10 @@ class WorkoutLogView(APIView):
     def post(self, request):
         serializer = WorkoutLogSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        workout = serializer.validated_data.get('workout')
+        denied = check_workout_access(request, workout_ids=[workout.pk if workout else None])
+        if denied is not None:
+            return denied
         log = serializer.save(user=request.user)
         update_streak(request.user)
         return Response(WorkoutLogSerializer(log).data, status=status.HTTP_201_CREATED)
@@ -1208,20 +1195,30 @@ def match_equipment_in_db(detected_name: str, candidates=None):
         return None, ''
 
     clean_name = detected_name.strip()
+    # Only suggest equipment that has exercises to show
+    with_workouts = Equipment.objects.filter(workouts__is_active=True).distinct()
+    pool = with_workouts if with_workouts.exists() else Equipment.objects.all()
+
+    for name in [clean_name, *(candidates or [])]:
+        title = scan_alias(name)
+        equipment = pool.filter(title=title).first() if title else None
+        if equipment:
+            return equipment, name.strip()
+
     # 1. Exact match (case insensitive)
-    equipment = Equipment.objects.filter(title__iexact=clean_name).first()
+    equipment = pool.filter(title__iexact=clean_name).first()
     if equipment:
         return equipment, clean_name
 
     # 2. Contains match
-    equipment = Equipment.objects.filter(title__icontains=clean_name).first()
+    equipment = pool.filter(title__icontains=clean_name).first()
     if equipment:
         return equipment, clean_name
 
     # 3. Search word tokens (min length 4)
     words = [w for w in re.split(r'\s+', clean_name) if len(w) >= 4]
     for w in words:
-        equipment = Equipment.objects.filter(title__icontains=w).first()
+        equipment = pool.filter(title__icontains=w).first()
         if equipment:
             return equipment, clean_name
 
@@ -1229,8 +1226,8 @@ def match_equipment_in_db(detected_name: str, candidates=None):
     if candidates:
         for cand in candidates:
             cand_clean = cand.strip()
-            eq = Equipment.objects.filter(title__iexact=cand_clean).first() or \
-                 Equipment.objects.filter(title__icontains=cand_clean).first()
+            eq = pool.filter(title__iexact=cand_clean).first() or \
+                 pool.filter(title__icontains=cand_clean).first()
             if eq:
                 return eq, cand_clean
 
@@ -1440,6 +1437,7 @@ class WorkoutSessionStartView(APIView):
     Body:
       - workout_id: (optional) single exercise or base workout
       - plan_id: (optional) WorkoutPlan ID
+      - day_number: (optional) with plan_id, add only that day's exercises
       - exercise_ids: (optional list of exercise IDs)
       - resume: (optional bool, default True)
     """
@@ -1448,16 +1446,6 @@ class WorkoutSessionStartView(APIView):
     @extend_schema(responses={201: WorkoutSessionSerializer})
     def post(self, request):
         user = request.user
-        denied = check_workout_access(
-            request,
-            source=request.data.get('access_source') or request.query_params.get('access_source'),
-            plan_id=request.data.get('plan_id') or request.query_params.get('plan_id'),
-            scan_id=request.data.get('scan_id') or request.query_params.get('scan_id'),
-            workout_id=request.data.get('workout_id'),
-        )
-        if denied is not None:
-            return denied
-
         resume = request.data.get('resume', True)
 
         if resume:
@@ -1470,6 +1458,17 @@ class WorkoutSessionStartView(APIView):
         workout_id = request.data.get('workout_id')
         plan_id = request.data.get('plan_id')
         exercise_ids = request.data.get('exercise_ids', [])
+
+        # Check exactly what will be added: a plan, else exercise_ids, else one workout
+        wanted = [] if plan_id else (exercise_ids or [workout_id])
+        denied = check_workout_access(
+            request,
+            workout_ids=wanted,
+            plan_id=plan_id,
+            source=request.data.get('access_source') or request.query_params.get('access_source'),
+        )
+        if denied is not None:
+            return denied
 
         workout = None
         plan = None
@@ -1497,10 +1496,15 @@ class WorkoutSessionStartView(APIView):
 
         exercises_to_add = []
         if plan:
-            for p_ex in plan.exercises.all().order_by('order'):
-                # Search by exact or partial match
+            plan_rows = plan.exercises.select_related('workout').order_by('order')
+            day_number = str(request.data.get('day_number') or '')
+            if day_number.isdigit():
+                plan_rows = plan_rows.filter(day_number=int(day_number))
+            for p_ex in plan_rows:
+                # The linked exercise; search by title only for rows without one
                 w = (
-                    Workout.objects.filter(is_active=True, title__iexact=p_ex.title).first()
+                    (p_ex.workout if p_ex.workout and p_ex.workout.is_active else None)
+                    or Workout.objects.filter(is_active=True, title__iexact=p_ex.title).first()
                     or Workout.objects.filter(is_active=True, title__icontains=p_ex.title).first()
                 )
                 if not w:
@@ -1607,10 +1611,8 @@ class WorkoutSessionAddExerciseView(APIView):
     def post(self, request, pk):
         denied = check_workout_access(
             request,
+            workout_ids=[request.data.get('exercise_id')],
             source=request.data.get('access_source') or request.query_params.get('access_source'),
-            plan_id=request.data.get('plan_id') or request.query_params.get('plan_id'),
-            scan_id=request.data.get('scan_id') or request.query_params.get('scan_id'),
-            workout_id=request.data.get('exercise_id'),
         )
         if denied is not None:
             return denied
@@ -1824,6 +1826,15 @@ class WorkoutSessionFinishView(APIView):
         if session.status == 'completed':
             return Response(WorkoutSessionSerializer(session).data, status=status.HTTP_200_OK)
 
+        # A free plan session was checked when it was built; otherwise check its exercises
+        denied = check_workout_access(request, plan_id=session.plan_id) if session.plan_id else None
+        if not session.plan_id or denied is not None:
+            denied = check_workout_access(
+                request, workout_ids=session.session_exercises.values_list('exercise_id', flat=True)
+            )
+        if denied is not None:
+            return denied
+
         now = timezone.now()
         if session.status == 'paused':
             duration_sec = int(session.duration_seconds or 0)
@@ -1962,37 +1973,6 @@ class NewToFitnessPlansView(APIView):
     """
     permission_classes = [AllowAny]
 
-    @staticmethod
-    def _pick_plan(location: str):
-        qs = WorkoutPlan.objects.filter(
-            is_active=True, location__iexact=location
-        ).prefetch_related('exercises__workout__steps', 'plan_days__exercises__workout__steps', 'category')
-        # Explicit key: the free New to Fitness programme for this location.
-        explicit = qs.filter(program='new_to_fitness').order_by('id').first()
-        if explicit:
-            return explicit
-        import logging
-        logging.getLogger(__name__).warning(
-            "No WorkoutPlan with program='new_to_fitness' for location=%s; falling back to title lookup. "
-            "Run: python manage.py load_new_to_fitness_plans", location)
-        if location.lower() == 'gym':
-            preferred = (
-                qs.filter(title__iexact='Gym Workout Plan').first()
-                or qs.filter(title__icontains='Resistance Training - Full Body').first()
-            )
-        else:
-            preferred = (
-                qs.filter(title__iexact='Home Workout Plan').first()
-                or qs.filter(title__icontains='Home / Minimal Equipment - Full Body').first()
-            )
-        return (
-            preferred
-            or qs.filter(level='beginner', title__icontains='Full Body').first()
-            or qs.filter(level='beginner').first()
-            or qs.filter(title__icontains='Full Body').first()
-            or qs.first()
-        )
-
     @extend_schema(
         tags=['New to Fitness'],
         summary='Free New to Fitness plans (gym + home)',
@@ -2002,8 +1982,8 @@ class NewToFitnessPlansView(APIView):
         })},
     )
     def get(self, request):
-        gym_plan = self._pick_plan('gym')
-        home_plan = self._pick_plan('home')
+        gym_plan = pick_free_plan('gym')
+        home_plan = pick_free_plan('home')
         ctx = {'request': request}
         return Response(
             {
@@ -2186,6 +2166,9 @@ class WorkoutPlanCompleteView(APIView):
             plan = WorkoutPlan.objects.get(pk=pk, is_active=True)
         except WorkoutPlan.DoesNotExist:
             return Response({'detail': 'Not found.'}, status=status.HTTP_404_NOT_FOUND)
+        denied = check_workout_access(request, plan_id=plan.pk)
+        if denied is not None:
+            return denied
         calories = request.data.get('calories_burned', 0)
         log = WorkoutPlanLog.objects.create(user=request.user, plan=plan, calories_burned=calories)
         update_streak(request.user)
@@ -2961,16 +2944,6 @@ class FitTrackWorkoutDetailView(APIView):
         if not workout:
             return Response({'detail': 'Workout not found.'}, status=status.HTTP_404_NOT_FOUND)
 
-        denied = check_workout_access(
-            request,
-            source=request.query_params.get('access_source'),
-            plan_id=request.query_params.get('plan_id'),
-            scan_id=request.query_params.get('scan_id'),
-            workout_id=workout.id,
-        )
-        if denied is not None:
-            return denied
-
         serializer = FitTrackWorkoutDetailSerializer(workout, context={'request': request})
         data = serializer.data
 
@@ -3125,6 +3098,14 @@ class FitTrackWorkoutCompleteView(APIView):
         workout = Workout.objects.filter(id=pk, is_active=True).first()
         if not workout:
             return Response({'detail': 'Workout not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        denied = check_workout_access(
+            request,
+            workout_ids=[workout.pk],
+            source=request.data.get('access_source') or request.query_params.get('access_source'),
+        )
+        if denied is not None:
+            return denied
 
         serializer = FitTrackWorkoutCompleteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -3304,6 +3285,14 @@ class WorkoutSessionRecordView(APIView):
         calories = data.get('calories_burned') or (duration_minutes * 7)
         note = data.get('note', '')
         exercises_data = data.get('exercises', [])
+
+        wanted = [workout_id] + [ex.get('workout_id') or ex.get('exercise_id') for ex in exercises_data]
+        denied = check_workout_access(
+            request, workout_ids=wanted, plan_id=plan_id,
+            source=request.data.get('access_source') or request.query_params.get('access_source'),
+        )
+        if denied is not None:
+            return denied
 
         plan = WorkoutPlan.objects.filter(pk=plan_id).first() if plan_id else None
         workout = Workout.objects.filter(pk=workout_id, is_active=True).first() if workout_id else None

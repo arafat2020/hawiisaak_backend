@@ -135,9 +135,6 @@ logs/
 *.bak
 Untitled Project/
 prompt.txt
-login
-.gitignore
-config.bat
 node_modules
 
 

@@ -1,3 +1,4 @@
+from workout.models import Equipment
 from datetime import timedelta
 from io import BytesIO
 from unittest.mock import patch
@@ -96,11 +97,10 @@ class ClientRequirementsBackendTestCase(TestCase):
     def test_browse_workout_paywall_enforcement(self):
         detail_url = reverse('workout-detail', kwargs={'pk': self.workout.id})
 
-        # Free user opening from Browse Workouts -> 403 premium_required
+        # Free user can view details from Browse Workouts
         self.client.force_authenticate(user=self.free_user)
         res = self.client.get(f'{detail_url}?access_source=browse')
-        self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
-        self.assertEqual(res.data.get('code'), 'premium_required')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
 
         # Free user opening from free New to Fitness plan -> 200 OK
         res_plan = self.client.get(
@@ -287,6 +287,20 @@ class ClientRequirementsBackendTestCase(TestCase):
             self.assertEqual(ex.workout.level, 'beginner')
             self.assertIn('/vital-media/', ex.workout.video_url_hd)
 
+    def test_session_start_loads_only_the_chosen_plan_day(self):
+        from django.core.management import call_command
+        call_command('load_unified_dataset')
+        call_command('load_new_to_fitness_plans')
+        plan = WorkoutPlan.objects.get(program='new_to_fitness', location='gym', is_active=True)
+        self.client.force_authenticate(user=self.free_user)
+        res = self.client.post('/api/workout-sessions/start/', {
+            'plan_id': plan.id, 'day_number': 2, 'resume': False, 'access_source': 'plan'}, format='json')
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        from workout.models import WorkoutSession
+        session = WorkoutSession.objects.get(pk=res.data['id'])
+        expected = list(plan.exercises.filter(day_number=2).order_by('order').values_list('workout_id', flat=True))
+        self.assertEqual(list(session.session_exercises.order_by('order').values_list('exercise_id', flat=True)), expected)
+
     def test_unified_catalog_is_idempotent_and_sectioned(self):
         from django.core.management import call_command
         call_command('load_unified_dataset')
@@ -298,6 +312,7 @@ class ClientRequirementsBackendTestCase(TestCase):
         # VA.json is the whole catalog: nothing else stays active
         active = Workout.objects.filter(is_active=True)
         self.assertEqual(active.count(), 200)
+        self.assertFalse(active.exclude(image__isnull=True).exclude(image='').exists())
         self.assertEqual(active.filter(source='vital').count(), 200)
         self.assertFalse(Workout.objects.get(pk=self.workout.pk).is_active)
         for section in ('upper', 'lower', 'core'):
@@ -325,28 +340,45 @@ class ClientRequirementsBackendTestCase(TestCase):
         self.assertEqual(Workout.objects.filter(is_active=True, image_url='').count(), 0)
         self.assertEqual(WorkoutPlan.objects.filter(is_active=True, image_url='').count(), 0)
 
-    def test_strict_paywall_without_access_source_and_spoofed_plan(self):
-        detail_url = reverse('workout-detail', kwargs={'pk': self.workout.id})
-        fittrack_detail_url = reverse('fittrack-workout-detail-pk', kwargs={'pk': self.workout.id})
-        self.client.force_authenticate(user=self.free_user)
+    def test_viewing_is_free_but_logging_is_not(self):
+        other = Workout.objects.create(title='Not In A Free Plan', is_active=True)
+        self.client.force_authenticate(user=None)
+        for name in ('workout-detail', 'fittrack-workout-detail-pk'):
+            res = self.client.get(reverse(name, kwargs={'pk': other.id}))
+            self.assertEqual(res.status_code, status.HTTP_200_OK)
 
-        # Omitting access_source must be blocked for free users
-        for url in [detail_url, fittrack_detail_url]:
-            res = self.client.get(url)
-            self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
+        self.client.force_authenticate(user=self.free_user)
+        start = reverse('workout-session-start')
+        attempts = [
+            (start, {'workout_id': other.id}),
+            (start, {'workout_id': other.id, 'access_source': 'plan', 'plan_id': self.gym_plan.id, 'exercise_ids': [other.id]}),
+            (start, {'exercise_ids': [other.id], 'access_source': 'scan', 'scan_id': 1}),
+            (f'{start}?access_source=plan&plan_id={self.gym_plan.id}', {'exercise_ids': [other.id]}),
+            (reverse('fittrack-workout-complete', kwargs={'pk': other.id}), {}),
+            (reverse('workout-session-record'), {'exercises': [{'workout_id': other.id}]}),
+            (reverse('workout-log-list'), {'workout': other.id, 'sets': []}),
+        ]
+        for url, body in attempts:
+            res = self.client.post(url, {**body, 'resume': False}, format='json')
+            self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN, (url, body))
             self.assertEqual(res.data.get('code'), 'premium_required')
 
-        # Spoofing access_source=plan without plan_id or with a plan that doesn't contain workout must be blocked
-        res_no_plan = self.client.get(f'{detail_url}?access_source=plan')
-        self.assertEqual(res_no_plan.status_code, status.HTTP_403_FORBIDDEN)
+        # A failed scan unlocks nothing
+        other.equipment.add(Equipment.objects.create(title='Cable Machine'))
+        ScanLog.objects.create(user=self.free_user, result='failed')
+        res = self.client.post(start, {'workout_id': other.id, 'resume': False}, format='json')
+        self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
 
-        res_wrong_plan = self.client.get(f'{detail_url}?access_source=plan&plan_id={self.home_plan.id}')
-        self.assertEqual(res_wrong_plan.status_code, status.HTTP_403_FORBIDDEN)
+        # A successful scan unlocks that equipment's workouts
+        ScanLog.objects.create(user=self.free_user, equipment=other.equipment.first(), result='matched')
+        res = self.client.post(start, {'workout_id': other.id, 'resume': False}, format='json')
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        res = self.client.post(reverse('workout-session-active-finish'), {}, format='json')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
 
-        # Unauthenticated FitTrack equipment scan must return 401
-        self.client.force_authenticate(user=None)
-        fittrack_scan_res = self.client.post(reverse('fittrack-equipment-scan'), {})
-        self.assertEqual(fittrack_scan_res.status_code, status.HTTP_401_UNAUTHORIZED)
+    def test_unauthenticated_fittrack_scan_is_rejected(self):
+        res = self.client.post(reverse('fittrack-equipment-scan'), {})
+        self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_dashboard_daily_activity_and_no_fake_recent_activity(self):
         self.client.force_authenticate(user=self.free_user)

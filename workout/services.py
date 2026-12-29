@@ -11,7 +11,7 @@ from rest_framework import status
 from rest_framework.response import Response
 
 from dashboard.models import ScanLog
-from .models import Workout, WorkoutPlan, WorkoutSessionSet, WorkoutSet
+from .models import Workout, WorkoutPlan, WorkoutPlanExercise, WorkoutSessionSet, WorkoutSet
 
 logger = logging.getLogger(__name__)
 
@@ -25,58 +25,86 @@ def is_user_pro(user) -> bool:
     return bool(getattr(user, 'is_premium', False))
 
 
-def check_workout_access(request, source: str = None, plan_id=None, scan_id=None, workout_id=None):
-    """
-    Enforce HYKX Pro access rules based on where the workout was opened from:
-      - HYKX Pro subscribers: full access everywhere.
-      - 'plan': Free "New to Fitness" / active beginner workout plans (requires valid active plan_id;
-        when workout_id is given, verifies the workout belongs to that plan).
-      - 'scan': User's own equipment scan (requires authenticated user and valid scan_id owned by user;
-        when workout_id is given and scan matched equipment, verifies the workout uses that equipment).
-      - 'browse' or omitted/other source: requires HYKX Pro subscription.
+def pick_free_plan(location: str):
+    """The free "New to Fitness" programme for a location ('gym' or 'home')."""
+    qs = WorkoutPlan.objects.filter(
+        is_active=True, location__iexact=location
+    ).prefetch_related('exercises__workout__steps', 'plan_days__exercises__workout__steps', 'category')
+    # Explicit key: the free New to Fitness programme for this location.
+    explicit = qs.filter(program='new_to_fitness').order_by('id').first()
+    if explicit:
+        return explicit
+    logger.warning(
+        "No WorkoutPlan with program='new_to_fitness' for location=%s; falling back to title lookup. "
+        "Run: python manage.py load_new_to_fitness_plans", location)
+    if location.lower() == 'gym':
+        preferred = (
+            qs.filter(title__iexact='Gym Workout Plan').first()
+            or qs.filter(title__icontains='Resistance Training - Full Body').first()
+        )
+    else:
+        preferred = (
+            qs.filter(title__iexact='Home Workout Plan').first()
+            or qs.filter(title__icontains='Home / Minimal Equipment - Full Body').first()
+        )
+    return (
+        preferred
+        or qs.filter(level='beginner', title__icontains='Full Body').first()
+        or qs.filter(level='beginner').first()
+        or qs.filter(title__icontains='Full Body').first()
+        or qs.first()
+    )
 
-    Returns None if access is allowed, or a DRF 403 Response with
-    `code='premium_required'` if blocked.
+
+def _free_plan_ids() -> set:
+    return {plan.pk for plan in (pick_free_plan('gym'), pick_free_plan('home')) if plan}
+
+
+def _free_workout_ids(user, plan_ids: set) -> set:
+    """Workouts a free user may log: the free plans plus their free equipment scans."""
+    ids = set(
+        WorkoutPlanExercise.objects.filter(plan_id__in=plan_ids, workout__isnull=False)
+        .values_list('workout_id', flat=True)
+    )
+    scanned = list(
+        ScanLog.objects.filter(user=user, equipment__isnull=False)
+        .order_by('pk').values_list('equipment_id', flat=True)[:FREE_SCAN_LIMIT]
+    )
+    ids.update(Workout.objects.filter(equipment__in=scanned).values_list('pk', flat=True))
+    return ids
+
+
+def check_workout_access(request, workout_ids=(), plan_id=None, source=None):
+    """
+    Guard for logging or finishing a workout. Viewing workout details is free for everyone.
+
+      - HYKX Pro subscribers: everything.
+      - Free users: the New to Fitness plans, and workouts for their free equipment scans.
+        Anything opened from Browse Workouts needs HYKX Pro.
+
+    What is free is decided from server data, never from client-supplied ids of
+    plans or scans. Pass plan_id for a whole-plan action and workout_ids for the
+    individual workouts being logged.
+
+    Returns None if allowed, or a DRF 403 Response with `code='premium_required'`.
     """
     if is_user_pro(request.user):
         return None
 
-    src = (source or '').strip().lower()
-
-    if src == 'plan' and plan_id:
+    if (source or '').strip().lower() != 'browse':
         try:
-            plan = WorkoutPlan.objects.filter(pk=int(plan_id), is_active=True).first()
-            if plan:
-                if workout_id is not None:
-                    w_id = int(workout_id)
-                    in_plan = (
-                        plan.exercises.filter(workout_id=w_id).exists()
-                        or plan.plan_days.filter(exercises__workout_id=w_id).exists()
-                    )
-                    if in_plan:
-                        return None
-                else:
-                    return None
+            ids = {int(i) for i in workout_ids if i not in (None, '')}
+            plan = int(plan_id) if plan_id else None
         except (ValueError, TypeError):
-            pass
-
-    if src == 'scan' and scan_id and getattr(request.user, 'is_authenticated', False):
-        try:
-            scan_log = ScanLog.objects.select_related('equipment').filter(
-                pk=int(scan_id), user=request.user
-            ).first()
-            if scan_log:
-                if workout_id is not None and scan_log.equipment_id:
-                    if Workout.objects.filter(pk=int(workout_id), equipment=scan_log.equipment).exists():
-                        return None
-                else:
-                    return None
-        except (ValueError, TypeError):
-            pass
+            ids, plan = set(), None
+        free_plans = _free_plan_ids()
+        if (ids or plan) and (plan is None or plan in free_plans):
+            if ids <= _free_workout_ids(request.user, free_plans):
+                return None
 
     return Response(
         {
-            'detail': 'Subscribe to HYKX Pro to open this workout, view full instructions, and log sets.',
+            'detail': 'Subscribe to HYKX Pro to log and finish this workout.',
             'code': 'premium_required',
         },
         status=status.HTTP_403_FORBIDDEN,
@@ -128,6 +156,8 @@ def _resolve_media_url(field, request=None, obj=None):
     if obj is not None:
         direct = (getattr(obj, 'image_url', None) or '').strip()
         if direct:
+            if request and direct.startswith('/'):
+                return request.build_absolute_uri(direct)
             return direct
         from .image_catalog import pick_workout_network_image
         cat = getattr(obj, 'category', None)

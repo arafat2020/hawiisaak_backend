@@ -5,6 +5,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from workout import unified_dataset as ud
+from workout.equipment_catalog import EQUIPMENT
 from workout.image_catalog import pick_equipment_network_image, pick_workout_network_image
 from workout.models import Category, Equipment, Workout, WorkoutPlan, WorkoutPlanExercise, WorkoutStep
 
@@ -17,13 +18,6 @@ CATEGORY_DEFAULTS = {
     'Chest': ('chest', 'upper_body', 'body-chest'), 'Shoulders': ('shoulders', 'upper_body', 'body-shoulders'),
     'Back': ('back', 'upper_body', 'body-back'), 'Arms': ('arms', 'upper_body', 'body-arms'),
     'Legs': ('legs', 'lower_body', 'body-legs'), 'Core': ('core', 'core', 'body-core'),
-}
-EQUIPMENT_ALIAS = {
-    'body weight': 'Bodyweight', 'barbell': 'Barbell', 'ez barbell': 'Barbell', 'olympic barbell': 'Barbell',
-    'trap bar': 'Barbell', 'dumbbell': 'Dumbbell', 'cable': 'Cable', 'leverage machine': 'Machine',
-    'smith machine': 'Machine', 'sled machine': 'Machine', 'elliptical machine': 'Machine',
-    'stationary bike': 'Machine', 'stepmill machine': 'Machine', 'skierg machine': 'Machine',
-    'upper body ergometer': 'Machine', 'assisted': 'Machine', 'hammer': 'Machine',
 }
 HOME_EQUIPMENT = {
     'body weight', 'dumbbell', 'band', 'resistance band', 'kettlebell', 'stability ball',
@@ -55,12 +49,15 @@ class Command(BaseCommand):
         eq_cache = {e.title.lower(): e for e in Equipment.objects.all()}
 
         def equipment_obj(raw):
-            canon = EQUIPMENT_ALIAS.get(raw, raw.title())
+            canon, _, description = EQUIPMENT.get(raw, (raw.title(), '', f'{raw.title()} training equipment.'))
             e = eq_cache.get(canon.lower())
             if not e:
-                e = Equipment.objects.create(title=canon, description=f'{canon} training equipment.',
+                e = Equipment.objects.create(title=canon, description=description,
                                              image_url=pick_equipment_network_image(canon))
                 eq_cache[canon.lower()] = e
+            elif e.description != description:
+                e.description = description
+                e.save(update_fields=['description'])
             return e
 
         by_ext = {w.external_id: w for w in Workout.objects.exclude(external_id__isnull=True)}
@@ -112,6 +109,7 @@ class Command(BaseCommand):
             w.video_url_480 = vids.get('480') or ''
             w.video_url_4k = vids.get('4k') or ''
             w.image_url = image_url
+            w.image = w.video = None  # old uploads would override the dataset media
             w.movement_type = w.joint_type = w.modality = ''
             w.attribution = r['attribution'] or ''
             w.is_free = bool(r['is_free'])

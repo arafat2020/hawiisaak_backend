@@ -429,6 +429,8 @@ class FitTrackFeatureTests(APITestCase):
 
     def test_workout_complete_success(self):
         self.client.force_authenticate(user=self.user1)
+        from dashboard.models import UserSubscription
+        UserSubscription.objects.create(user=self.user1, status='active')
         url = reverse('fittrack-workout-complete', kwargs={'pk': self.w_shoulder_press.id})
 
         payload = {

@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from drf_spectacular.utils import extend_schema_field
+from .equipment_catalog import GROUP_BY_TITLE
 from .models import (
     Category, Equipment, Workout, WorkoutStep,
     WorkoutBookmark, WorkoutLog, WorkoutSet, CardioLog, UserStreak,
@@ -221,7 +222,7 @@ class EquipmentSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
     image_upload = serializers.ImageField(write_only=True, required=False)
     linked_exercises = serializers.SerializerMethodField()
-    category_name = serializers.CharField(source='category.name', read_only=True, allow_null=True)
+    category_name = serializers.SerializerMethodField()
     recommended_exercises = serializers.SerializerMethodField()
 
     class Meta:
@@ -237,20 +238,24 @@ class EquipmentSerializer(serializers.ModelSerializer):
     def get_image(self, obj):
         return resolve_equipment_image(obj, self.context.get('request'))
 
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_category_name(self, obj):
+        return GROUP_BY_TITLE.get(obj.title) or (obj.category.name if obj.category else None)
+
     @extend_schema_field(serializers.IntegerField())
     def get_linked_exercises(self, obj):
         return obj.workouts.filter(is_active=True).count()
 
     @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_recommended_exercises(self, obj):
-        workouts = obj.workouts.filter(is_active=True)[:10]
+        workouts = obj.workouts.filter(is_active=True).prefetch_related('steps').order_by('title')
         return [
             {
                 'id': w.id,
                 'title': w.title,
                 'name': w.title,
                 'description': w.description or (w.steps.first().description if w.steps.exists() else ''),
-                'image': w.image.url if w.image else None,
+                'image': resolve_workout_image(w, self.context.get('request')),
                 'level': w.level,
                 'duration_minutes': w.duration_minutes,
             }
@@ -1218,7 +1223,7 @@ class WorkoutSessionExerciseSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_image(self, obj):
-        return obj.exercise.image.url if (obj.exercise and obj.exercise.image) else None
+        return resolve_workout_image(obj.exercise, self.context.get('request'))
 
     @extend_schema_field(serializers.BooleanField())
     def get_is_done(self, obj):

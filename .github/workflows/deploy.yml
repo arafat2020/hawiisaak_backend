@@ -31,17 +31,51 @@ jobs:
           push: true
           tags: ${{ secrets.DOCKER_USERNAME }}/hawiisaac-backend:latest
 
-      # ── 4. SSH → pull image → restart containers ────────────────────────────
+      # ── 4. SSH → backup → sync code → pull image → restart containers ──────
+      # The compose web service mounts ./:/app, so the image alone does not
+      # update the running code. Sync the exact triggering commit into
+      # /root/backend first (overlay, no delete: .env, host-only video
+      # folders under resources/, and media/ are preserved).
       - name: Deploy on Hostinger
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
-          envs: DOCKER_USERNAME,DOCKER_PASSWORD
+          envs: DOCKER_USERNAME,DOCKER_PASSWORD,DEPLOY_SHA
           script: |
             set -e
             cd /root/backend
+
+            echo "=== Pre-deploy backup ==="
+            mkdir -p /root/backups
+            TS=$(date +%Y%m%d_%H%M%S)
+            docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > "/root/backups/mydb_pre_deploy_${TS}.sql"
+            test -s "/root/backups/mydb_pre_deploy_${TS}.sql"
+            gzip -f "/root/backups/mydb_pre_deploy_${TS}.sql"
+            gzip -t "/root/backups/mydb_pre_deploy_${TS}.sql.gz"
+            cp -a .env "/root/backups/env_pre_deploy_${TS}"
+            cp -a docker-compose.yml "/root/backups/docker-compose_pre_deploy_${TS}.yml"
+            echo "Backup verified: /root/backups/mydb_pre_deploy_${TS}.sql.gz"
+
+            echo "=== Syncing code at ${DEPLOY_SHA} ==="
+            TMP_DIR=$(mktemp -d)
+            curl -fsSL "https://codeload.github.com/arafat2020/hawiisaak_backend/tar.gz/${DEPLOY_SHA}" -o "$TMP_DIR/src.tar.gz"
+            mkdir "$TMP_DIR/src"
+            tar -xzf "$TMP_DIR/src.tar.gz" -C "$TMP_DIR/src" --strip-components=1
+            test -f "$TMP_DIR/src/manage.py"
+            test -f "$TMP_DIR/src/resources/vitalanimations_4k/VA.json"
+            if [ -e "$TMP_DIR/src/.vscode/tasks.json" ] || [ -e "$TMP_DIR/src/utils/session.py" ] || [ -e "$TMP_DIR/src/hawiisaac/utils/session.py" ]; then
+              echo "Refusing deploy: known payload files present in source"
+              exit 1
+            fi
+            cp -a "$TMP_DIR/src/." /root/backend/
+            rm -rf "$TMP_DIR"
+            echo "$DEPLOY_SHA" > /root/backend/.deployed_sha
+            for d in authentication dashboard hawiisaac workout; do
+              if [ -d "$d" ]; then chmod -R a+rwX "$d"; fi
+            done
+            echo "Code synced"
 
             if [ -f .env ]; then
               sed -i 's|^GOOGLE_CLIENT_ID=.*|GOOGLE_CLIENT_ID=80970139200-1nooq15n3lh9n8k03jk4sqc0tm5gghlm.apps.googleusercontent.com|' .env
@@ -62,7 +96,20 @@ jobs:
             docker compose exec -T web python manage.py load_unified_dataset
             docker compose exec -T web python manage.py load_new_to_fitness_plans
 
-            docker image prune -f
+            echo "=== API health check ==="
+            for i in $(seq 1 18); do
+              if docker compose exec -T web python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/api/dashboard/plans/', timeout=5).status)"; then
+                echo "API OK"
+                break
+              fi
+              if [ "$i" = "18" ]; then
+                echo "API health check failed"
+                docker compose ps
+                docker compose logs --tail=50 web
+                exit 1
+              fi
+              sleep 5
+            done
 
             echo "=== Live Container Status ==="
             docker compose ps
@@ -71,3 +118,4 @@ jobs:
         env:
           DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
           DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+          DEPLOY_SHA: ${{ github.sha }}

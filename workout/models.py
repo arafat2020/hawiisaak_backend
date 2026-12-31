@@ -4,6 +4,8 @@ from cloudinary.models import CloudinaryField
 
 
 class Category(models.Model):
+    # Left over from before VA.json became the only dataset: kept for history, hidden from every list.
+    is_retired = models.BooleanField(default=False)
     BODY_REGION_CHOICES = [
         ('upper_body', 'Upper Body'),
         ('lower_body', 'Lower Body'),
@@ -39,6 +41,8 @@ class Category(models.Model):
 
 
 class Equipment(models.Model):
+    # Left over from before VA.json became the only dataset: kept for history, hidden from every list.
+    is_retired = models.BooleanField(default=False)
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, blank=True, related_name='equipment')
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
@@ -56,6 +60,8 @@ class Equipment(models.Model):
 
 
 class Workout(models.Model):
+    # Left over from before VA.json became the only dataset: kept for history, hidden from every list.
+    is_retired = models.BooleanField(default=False)
     LEVEL_CHOICES = [('beginner', 'Beginner'), ('intermediate', 'Intermediate'), ('hard', 'Hard')]
     FLAG_CHOICES = [('home', 'Home'), ('gym', 'Gym')]
 
@@ -71,13 +77,14 @@ class Workout(models.Model):
     reps = models.CharField(max_length=20, blank=True)       # e.g. "6-12"
     rest = models.CharField(max_length=20, blank=True)       # e.g. "60s-90s"
     target_muscles = models.JSONField(default=list, blank=True)
+    muscle_images = models.JSONField(default=list, blank=True)  # [{muscle, role, image}]
     equipment = models.ManyToManyField(Equipment, blank=True, related_name='workouts')
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, blank=True, related_name='workouts')
     calories = models.PositiveIntegerField(default=120, blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-    # --- Unified dataset (resources/unified/exercises.unified.json) ---
+    # --- Exercise dataset (resources/vitalanimations_4k/VA.json) ---
     SECTION_CHOICES = [('upper', 'Upper Body'), ('lower', 'Lower Body'), ('core', 'Core'), ('cardio', 'Cardio')]
     external_id = models.CharField(max_length=20, unique=True, null=True, blank=True)  # e.g. HX0042
     source = models.CharField(max_length=20, blank=True, default='')        # vital / gymvisual / bespoke
@@ -206,6 +213,8 @@ class PersonalRecord(models.Model):
 
 
 class WorkoutPlan(models.Model):
+    # Left over from before VA.json became the only dataset: kept for history, hidden from every list.
+    is_retired = models.BooleanField(default=False)
 
     GOAL_CHOICES = [
         ('muscle_gain', 'Muscle Gain'),

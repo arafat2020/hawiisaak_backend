@@ -11,7 +11,7 @@ from rest_framework import status
 from rest_framework.response import Response
 
 from dashboard.models import ScanLog
-from .models import Workout, WorkoutPlan, WorkoutPlanExercise, WorkoutSessionSet, WorkoutSet
+from .models import Workout, WorkoutLog, WorkoutPlan, WorkoutPlanExercise, WorkoutSession, WorkoutSessionSet, WorkoutSet
 
 logger = logging.getLogger(__name__)
 
@@ -338,6 +338,29 @@ def _format_volume_display(volume: float) -> str:
     return f'{vol:,.1f} kg'
 
 
+def session_minutes(session) -> int:
+    """Active minutes of a finished session, at least one (same as the calories it was given)."""
+    return max(1, (session.duration_seconds or 0) // 60)
+
+
+def standalone_logs(sessions, logs) -> list:
+    """Logs that are not the history copy written when a session is finished."""
+    mirrors = {(f'Completed {s.title}', s.completed_at.date()) for s in sessions if s.completed_at}
+    return [log for log in logs if (log.note, log.logged_at.date()) not in mirrors]
+
+
+def daily_activity(user, day) -> dict:
+    """The Daily Activity numbers, counted the same way as the progress summary."""
+    sessions = list(WorkoutSession.objects.filter(user=user, status='completed', completed_at__date=day))
+    logs = standalone_logs(sessions, WorkoutLog.objects.filter(user=user, logged_at__date=day))
+    return {
+        'date': day.isoformat(),
+        'calories': sum(s.calories_burned or 0 for s in sessions) + sum(l.calories_burned or 0 for l in logs),
+        'active_minutes': sum(map(session_minutes, sessions)) + sum(l.duration_minutes or 0 for l in logs),
+        'workouts': len(sessions) + len(logs),
+    }
+
+
 def build_progress_activities(sessions, logs, request=None) -> list:
     """
     Build the `activities` list expected by DailyActivityScreen and ProgressView,
@@ -408,7 +431,7 @@ def build_progress_activities(sessions, logs, request=None) -> list:
             'image': activity_image,
             'body_region': activity_body_region,
             'completed_at': s.completed_at.isoformat() if s.completed_at else None,
-            'duration_minutes': (s.duration_seconds or 0) // 60,
+            'duration_minutes': session_minutes(s),
             'calories_burned': s.calories_burned or 0,
             'total_sets': total_sets,
             'total_reps': total_reps,
@@ -418,15 +441,8 @@ def build_progress_activities(sessions, logs, request=None) -> list:
             'exercises': exercises_data,
         })
 
-    # Include legacy WorkoutLogs that were NOT mirrored from a WorkoutSession
-    session_titles_dates = {
-        (f'Completed {s.title}', s.completed_at.date())
-        for s in sessions
-        if s.completed_at
-    }
-    for log in logs:
-        if (log.note, log.logged_at.date()) in session_titles_dates:
-            continue
+    # Logs made without a session (session history copies are skipped)
+    for log in standalone_logs(sessions, logs):
         w = log.workout
         muscles = list(w.target_muscles or []) if w else []
         w_img = _resolve_media_url(w.image, request, obj=w) if w else None

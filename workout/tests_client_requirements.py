@@ -1,3 +1,5 @@
+from workout.models import WorkoutLog
+from workout.models import WorkoutSession
 from workout.models import Equipment
 from datetime import timedelta
 from io import BytesIO
@@ -318,27 +320,69 @@ class ClientRequirementsBackendTestCase(TestCase):
         for section in ('upper', 'lower', 'core'):
             self.assertTrue(active.filter(hykx_section=section).exists())
 
-    def test_seed_client_catalog_accuracy_and_network_images(self):
+    def test_every_exercise_has_muscle_pictures(self):
         from django.core.management import call_command
-        call_command('seed_client_catalog')
+        call_command('load_unified_dataset')
+        active = Workout.objects.filter(is_active=True)
+        for workout in active:
+            self.assertEqual(workout.muscle_images[0]['role'], 'primary', workout.title)
+        self.client.force_authenticate(user=self.free_user)
+        res = self.client.get(reverse('workout-detail', kwargs={'pk': active.first().id}))
+        images = res.data['muscles']['images']
+        self.assertTrue(images[0]['image'].startswith('http://testserver/vital-media/muscles/'))
+        picture = self.client.get(images[0]['image'])
+        self.assertEqual(picture.status_code, status.HTTP_200_OK)
 
-        # Upper Body, Lower Body, and Core must all have active exercises with https image_url
-        upper = Workout.objects.filter(is_active=True, category__body_region='upper_body')
-        lower = Workout.objects.filter(is_active=True, category__body_region='lower_body')
-        core = Workout.objects.filter(is_active=True, category__body_region='core')
+    def test_a_finished_session_is_counted_once_everywhere(self):
+        self.client.force_authenticate(user=self.free_user)
+        session = WorkoutSession.objects.create(user=self.free_user, title='Push Day', status='completed',
+                                                completed_at=timezone.now(), duration_seconds=600, calories_burned=65)
+        WorkoutLog.objects.create(user=self.free_user, workout=self.workout, note='Completed Push Day',
+                                  duration_minutes=10, calories_burned=65)
+        expected = {'workouts': 1, 'calories': 65, 'active_minutes': 10}
+        for url in ('/api/dashboard/', '/api/home/'):
+            data = self.client.get(url).data['daily_activity']
+            self.assertEqual({k: data[k] for k in expected}, expected, url)
+        data = self.client.get('/api/progress/summary/?period=today').data
+        summary = data['summary']
+        self.assertEqual((summary['workouts_count'], summary['calories_burned'], summary['total_duration_minutes']),
+                         (1, 65, 10))
+        self.assertEqual(len(data['activities']), 1)
+        self.assertEqual(data['daily_breakdown'][0]['workouts_count'], 1)
 
-        self.assertGreater(upper.count(), 0)
-        self.assertGreater(lower.count(), 0)
-        self.assertGreater(core.count(), 0)
+    def test_equipment_uses_dataset_pictures(self):
+        from django.core.management import call_command
+        Equipment.objects.create(title='Dumbbell', image='equipment/old.png')
+        call_command('load_unified_dataset')
+        self.client.force_authenticate(user=self.free_user)
+        images = {e['title']: e['image'] for e in self.client.get('/api/equipment/').data}
+        for title in ('Barbell', 'Bodyweight', 'Cable', 'Dumbbell', 'Kettlebell', 'Leverage Machine', 'Sled Machine', 'Smith Machine', 'Weighted'):
+            name = title.lower().replace(' ', '_')
+            self.assertEqual(images[title], f'http://testserver/vital-media/equipments/{name}.png')
+            self.assertEqual(self.client.get(images[title]).status_code, status.HTTP_200_OK)
 
-        # Lower Back / Erector Spinae exercises from bespoke_workout_plans.xlsx must be Core
-        superman = Workout.objects.filter(title__iexact='Alternating Superman').first()
-        self.assertIsNotNone(superman)
-        self.assertEqual(superman.category.body_region, 'core')
+    def test_admin_lists_show_only_the_dataset(self):
+        from django.core.management import call_command
+        old_equipment = Equipment.objects.create(title='Old Machine')
+        self.workout.equipment.add(old_equipment)
+        call_command('load_unified_dataset')
+        call_command('load_new_to_fitness_plans')
+        self.free_user.is_staff = self.free_user.is_superuser = self.free_user.is_active = True
+        self.free_user.save()
+        self.client.force_authenticate(user=self.free_user)
 
-        # Every active workout must have a network image URL
-        self.assertEqual(Workout.objects.filter(is_active=True, image_url='').count(), 0)
-        self.assertEqual(WorkoutPlan.objects.filter(is_active=True, image_url='').count(), 0)
+        workouts = self.client.get('/api/admin/workouts/').data
+        self.assertEqual(len(workouts), 200)
+        self.assertEqual(self.client.get('/api/admin-panel/workouts/').data['count'], 200)
+        plans = self.client.get('/api/admin/plans/').data
+        self.assertEqual(len(plans), 2)
+        self.assertNotIn(old_equipment.id, [e['id'] for e in self.client.get('/api/equipment/').data])
+        names = [e['equipment_name'] for e in self.client.get('/api/admin-panel/equipment/').data['results']]
+        self.assertNotIn('Old Machine', names)
+
+        # Unpublishing a dataset exercise keeps it in the admin list, so it can be published again
+        Workout.objects.filter(pk=workouts[0]['id']).update(is_active=False)
+        self.assertEqual(len(self.client.get('/api/admin/workouts/').data), 200)
 
     def test_viewing_is_free_but_logging_is_not(self):
         other = Workout.objects.create(title='Not In A Free Plan', is_active=True)

@@ -1,4 +1,4 @@
-"""Load resources/unified/exercises.unified.json (VA.json only) into Workout / WorkoutStep / Equipment."""
+"""Load resources/vitalanimations_4k/VA.json into Workout / WorkoutStep / Equipment."""
 import re
 
 from django.core.management.base import BaseCommand
@@ -35,9 +35,6 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
-        if not ud.UNIFIED_JSON.exists():
-            self.stderr.write('Missing unified file. Run: python manage.py build_unified_dataset')
-            return
         records = ud.load_unified()
 
         cats = {}
@@ -48,7 +45,7 @@ class Command(BaseCommand):
             cats[name] = c
         eq_cache = {e.title.lower(): e for e in Equipment.objects.all()}
 
-        def equipment_obj(raw):
+        def equipment_obj(raw, picture):
             canon, _, description = EQUIPMENT.get(raw, (raw.title(), '', f'{raw.title()} training equipment.'))
             e = eq_cache.get(canon.lower())
             if not e:
@@ -58,6 +55,10 @@ class Command(BaseCommand):
             elif e.description != description:
                 e.description = description
                 e.save(update_fields=['description'])
+            if picture:  # the dataset picture wins over uploads and stock photos
+                if e.image or e.image_url != picture:
+                    e.image, e.image_url = None, picture
+                    e.save(update_fields=['image', 'image_url'])
             return e
 
         by_ext = {w.external_id: w for w in Workout.objects.exclude(external_id__isnull=True)}
@@ -96,6 +97,7 @@ class Command(BaseCommand):
                             rest='45s' if is_plank else '60s')
             w.external_id = r['id']
             w.is_active = True
+            w.is_retired = False
             w.source = r['source']
             w.hykx_section = section
             w.exercise_type = r['exercise_type'] or ''
@@ -103,6 +105,7 @@ class Command(BaseCommand):
             w.level = LEVEL.get(r['difficulty'] or 'beginner', 'intermediate')
             w.flag = 'home' if eq_raw in HOME_EQUIPMENT else 'gym'
             w.target_muscles = muscles
+            w.muscle_images = r['muscle_images']
             w.category = cat
             w.video_url = video_url
             w.video_url_hd = video_hd
@@ -114,7 +117,7 @@ class Command(BaseCommand):
             w.attribution = r['attribution'] or ''
             w.is_free = bool(r['is_free'])
             w.save()
-            w.equipment.set([equipment_obj(eq_raw)])
+            w.equipment.set([equipment_obj(eq_raw, r['equipment_image'])])
 
             if steps:
                 current = list(w.steps.order_by('order').values_list('description', flat=True))
@@ -143,6 +146,17 @@ class Command(BaseCommand):
             or p.exercises.exclude(workout__is_active=True, workout__external_id__in=catalog_ids).exists()
         ]
         WorkoutPlan.objects.filter(id__in=stale).update(is_active=False)
+
+        # Retire what is left over, so admin lists show the dataset too.
+        Workout.objects.exclude(external_id__in=catalog_ids).update(is_retired=True)
+        WorkoutPlan.objects.filter(is_active=False).update(is_retired=True)
+        WorkoutPlan.objects.filter(is_active=True).update(is_retired=False)
+        used_equipment = Equipment.objects.filter(workouts__external_id__in=catalog_ids).values('id')
+        Equipment.objects.filter(id__in=used_equipment).update(is_retired=False)
+        Equipment.objects.exclude(id__in=used_equipment).update(is_retired=True)
+        used_categories = Category.objects.filter(workouts__external_id__in=catalog_ids).values('id')
+        Category.objects.filter(id__in=used_categories).update(is_retired=False)
+        Category.objects.exclude(id__in=used_categories).update(is_retired=True)
 
         self.stdout.write(self.style.SUCCESS(
             f'Catalog loaded: {len(records)} exercises ({created} created, {updated} updated). '

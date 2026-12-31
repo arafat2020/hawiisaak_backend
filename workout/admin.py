@@ -15,6 +15,12 @@ from .serializers import resolve_equipment_image, resolve_plan_image
 
 
 class CatalogAdmin(ModelAdmin):
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        if any(f.name == 'is_retired' for f in qs.model._meta.fields):
+            qs = qs.filter(is_retired=False)
+        return qs
+
     def formfield_for_dbfield(self, db_field, request, **kwargs):
         if isinstance(db_field, CloudinaryField) and not cloudinary_config().cloud_name:
             kwargs['widget'] = forms.FileInput

@@ -40,6 +40,8 @@ from .serializers import (
 from dashboard.models import ScanLog
 from .services import (
     check_workout_access,
+    daily_activity,
+    standalone_logs,
     pick_free_plan,
     get_scan_quota,
     build_ai_workout_plan,
@@ -219,24 +221,7 @@ class DashboardView(APIView):
         total_calories = sum(weekly_logs.values_list('calories_burned', flat=True))
         recent = WorkoutLog.objects.filter(user=user).select_related('workout').prefetch_related('sets')[:5]
 
-        # Today's real Daily Activity summary (calories, active minutes, workouts)
-        today_sessions = WorkoutSession.objects.filter(user=user, status='completed', completed_at__date=today)
-        today_standalone_logs = WorkoutLog.objects.filter(user=user, logged_at__date=today).exclude(note__startswith='Completed ')
-        daily_calories = (
-            sum(s.calories_burned for s in today_sessions)
-            + sum(l.calories_burned for l in today_standalone_logs)
-        )
-        daily_active_minutes = (
-            sum(max(1, (s.duration_seconds or 0) // 60) if s.duration_seconds else 0 for s in today_sessions)
-            + sum(l.duration_minutes for l in today_standalone_logs)
-        )
-        daily_workouts_count = today_sessions.count() + today_standalone_logs.count()
-        daily_activity = {
-            'date': today.isoformat(),
-            'calories': daily_calories,
-            'active_minutes': daily_active_minutes,
-            'workouts': daily_workouts_count,
-        }
+        activity_today = daily_activity(user, today)
 
         active_qs = Workout.objects.filter(is_active=True).prefetch_related('equipment', 'steps', 'bookmarks')
 
@@ -395,7 +380,7 @@ class DashboardView(APIView):
             'this_week_display': this_week_display,
             'calories_burned': total_calories,
             'calories_burned_display': calories_burned_display,
-            'daily_activity': daily_activity,
+            'daily_activity': activity_today,
             'recent_activity': recent_activity,
             'tabs': ['For You', 'Browse', 'Expert Tips', 'Trending'],
             'workout_profile': workout_profile_data,
@@ -425,7 +410,7 @@ class CategoryListCreateView(APIView):
 
     @extend_schema(responses={200: CategorySerializer(many=True)})
     def get(self, request):
-        qs = Category.objects.all()
+        qs = Category.objects.filter(is_retired=False)
         if not can_access_admin_api(request.user):
             qs = qs.filter(workouts__is_active=True).distinct()
         return Response(CategorySerializer(qs, many=True).data)
@@ -490,7 +475,7 @@ class EquipmentListCreateView(APIView):
         responses={200: EquipmentSerializer(many=True)}
     )
     def get(self, request):
-        qs = Equipment.objects.all().select_related('category').prefetch_related('workouts')
+        qs = Equipment.objects.filter(is_retired=False).select_related('category').prefetch_related('workouts')
         if not can_access_admin_api(request.user):
             qs = qs.filter(workouts__is_active=True).distinct()
         category = request.query_params.get('category')
@@ -867,7 +852,7 @@ class WorkoutAdminListCreateView(APIView):
 
     @extend_schema(responses={200: WorkoutAdminSerializer(many=True)})
     def get(self, request):
-        return Response(WorkoutAdminSerializer(Workout.objects.all(), many=True).data)
+        return Response(WorkoutAdminSerializer(Workout.objects.filter(is_retired=False), many=True).data)
 
     @extend_schema(request=WorkoutAdminSerializer, responses={201: WorkoutAdminSerializer})
     def post(self, request):
@@ -2180,7 +2165,7 @@ class WorkoutPlanAdminListCreateView(APIView):
 
     @extend_schema(responses={200: WorkoutPlanAdminSerializer(many=True)})
     def get(self, request):
-        return Response(WorkoutPlanAdminSerializer(WorkoutPlan.objects.all(), many=True).data)
+        return Response(WorkoutPlanAdminSerializer(WorkoutPlan.objects.filter(is_retired=False), many=True).data)
 
     @extend_schema(request=WorkoutPlanAdminSerializer, responses={201: WorkoutPlanAdminSerializer})
     def post(self, request):
@@ -2655,7 +2640,7 @@ class FitTrackHomeView(APIView):
             {
                 "id": "browse_workouts",
                 "title": "Browse Workouts",
-                "subtitle": "Explore 250+ targeted exercises",
+                "subtitle": f"Explore {Workout.objects.filter(is_active=True).count()} targeted exercises",
                 "icon": "dumbbell",
                 "action_url": "/api/fittrack/workouts/",
             },
@@ -2678,7 +2663,7 @@ class FitTrackHomeView(APIView):
 
         # Categories: core 6 categories prioritized
         core_slugs = ['shoulders', 'chest', 'back', 'arms', 'legs', 'core']
-        categories_qs = Category.objects.annotate(
+        categories_qs = Category.objects.filter(is_retired=False).annotate(
             workout_count=Count('workouts', filter=Q(workouts__is_active=True))
         )
         categories_list = list(categories_qs)
@@ -2700,21 +2685,14 @@ class FitTrackHomeView(APIView):
             recent_logs = WorkoutLog.objects.filter(user=user).select_related('workout', 'workout__category').prefetch_related('sets').order_by('-logged_at')[:3]
             recent_activity = FitTrackWorkoutHistoryItemSerializer(recent_logs, many=True).data
 
-            today_sessions = WorkoutSession.objects.filter(user=user, status='completed', completed_at__date=today)
-            today_standalone_logs = WorkoutLog.objects.filter(user=user, logged_at__date=today).exclude(note__startswith='Completed ')
-            daily_activity = {
-                "date": today.isoformat(),
-                "calories": sum(s.calories_burned for s in today_sessions) + sum(l.calories_burned for l in today_standalone_logs),
-                "active_minutes": sum(max(1, (s.duration_seconds or 0) // 60) if s.duration_seconds else 0 for s in today_sessions) + sum(l.duration_minutes for l in today_standalone_logs),
-                "workouts": today_sessions.count() + today_standalone_logs.count(),
-            }
+            activity_today = daily_activity(user, today)
         else:
             streak_days = 0
             weekly_workouts = 0
             calories_burned = 0
             total_minutes = 0
             recent_activity = []
-            daily_activity = {
+            activity_today = {
                 "date": now.date().isoformat(),
                 "calories": 0,
                 "active_minutes": 0,
@@ -2743,7 +2721,7 @@ class FitTrackHomeView(APIView):
                 "calories_burned": calories_burned,
                 "total_minutes": total_minutes,
             },
-            "daily_activity": daily_activity,
+            "daily_activity": activity_today,
             "quick_actions": quick_actions,
             "body_regions": body_regions,
             "categories": serialized_categories,
@@ -3065,7 +3043,7 @@ class FitTrackEquipmentScanView(APIView):
             return Response(payload, status=status.HTTP_200_OK)
         else:
             # Low confidence or no match
-            all_equipment = Equipment.objects.all()[:10]
+            all_equipment = Equipment.objects.filter(is_retired=False)[:10]
             suggested = [
                 {'id': eq.id, 'title': eq.title, 'image': resolve_equipment_image(eq, request)}
                 for eq in all_equipment
@@ -3511,28 +3489,16 @@ class WorkoutProgressSummaryView(APIView):
             logged_at__date__lte=end_date,
         ).prefetch_related('sets', 'workout')
 
-        total_workouts = sessions.count() + logs.count()
+        # A finished session also writes a history log; count each workout once.
+        logs = logs.filter(pk__in=[l.pk for l in standalone_logs(sessions, logs)])
 
-        session_dur_min = sum((s.duration_seconds or 0) // 60 for s in sessions)
-        log_dur_min = sum(l.duration_minutes for l in logs)
-        total_duration_minutes = session_dur_min + log_dur_min
-
-        session_cal = sum(s.calories_burned for s in sessions)
-        log_cal = sum(l.calories_burned for l in logs)
-        total_calories = session_cal + log_cal
-
-        session_sets = WorkoutSessionSet.objects.filter(
-            session_exercise__session__in=sessions,
-            is_completed=True
-        )
-        legacy_sets = WorkoutSet.objects.filter(
-            log__in=logs
-        )
-
-        session_vol = sum((float(s.weight_kg or 0) * (s.reps or 0)) for s in session_sets)
-        legacy_vol = sum((float(s.kg or 0) * (s.reps or 0)) for s in legacy_sets)
-        total_volume = round(session_vol + legacy_vol, 2)
-        total_sets_count = session_sets.count() + legacy_sets.count()
+        # Totals come from the same list the screen shows, so cards and list always agree.
+        activities = build_progress_activities(sessions, logs, request=request)
+        total_workouts = len(activities)
+        total_duration_minutes = sum(a['duration_minutes'] for a in activities)
+        total_calories = sum(a['calories_burned'] for a in activities)
+        total_volume = round(float(sum(a['total_volume_kg'] for a in activities)), 2)
+        total_sets_count = sum(a['total_sets'] for a in activities)
 
         muscle_groups_set = set()
         exercise_names_set = set()
@@ -3560,17 +3526,7 @@ class WorkoutProgressSummaryView(APIView):
             d_sessions = [s for s in sessions if s.completed_at and s.completed_at.date() == cur_d]
             d_logs = [l for l in logs if l.logged_at.date() == cur_d]
 
-            d_dur = sum((s.duration_seconds or 0) // 60 for s in d_sessions) + sum(l.duration_minutes for l in d_logs)
-            d_vol = sum(float(s.total_volume or 0) for s in d_sessions)
-            if not d_vol:
-                d_sets_s = WorkoutSessionSet.objects.filter(session_exercise__session__in=d_sessions, is_completed=True)
-                d_sets_l = WorkoutSet.objects.filter(log__in=d_logs)
-                d_vol = sum((float(s.weight_kg or 0) * (s.reps or 0)) for s in d_sets_s) + sum((float(s.kg or 0) * (s.reps or 0)) for s in d_sets_l)
-
-            d_sets = sum(s.total_sets for s in d_sessions if s.total_sets) or (
-                WorkoutSessionSet.objects.filter(session_exercise__session__in=d_sessions, is_completed=True).count() +
-                WorkoutSet.objects.filter(log__in=d_logs).count()
-            )
+            d_activities = [a for a in activities if (a['completed_at'] or '').startswith(cur_d.isoformat())]
 
             d_muscles = set()
             d_exs = set()
@@ -3588,10 +3544,10 @@ class WorkoutProgressSummaryView(APIView):
             daily_breakdown.append({
                 'date': cur_d.isoformat(),
                 'day_name': cur_d.strftime('%A'),
-                'workouts_count': len(d_sessions) + len(d_logs),
-                'duration_minutes': d_dur,
-                'volume_kg': round(d_vol, 1),
-                'sets': d_sets,
+                'workouts_count': len(d_activities),
+                'duration_minutes': sum(a['duration_minutes'] for a in d_activities),
+                'volume_kg': round(float(sum(a['total_volume_kg'] for a in d_activities)), 1),
+                'sets': sum(a['total_sets'] for a in d_activities),
                 'exercise_count': len(d_exs),
                 'muscle_groups': sorted(list(d_muscles)),
             })
@@ -3602,7 +3558,6 @@ class WorkoutProgressSummaryView(APIView):
 
         date_display = start_date.strftime('%b %d, %Y') if is_single_day else f"{start_date.strftime('%b %d')} - {end_date.strftime('%b %d, %Y')}"
 
-        activities = build_progress_activities(sessions, logs, request=request)
         training_days = sum(1 for d in daily_breakdown if d.get('workouts_count', 0) > 0)
 
         # Compute Personal Records (Max Weight Lifted & Most Reps in One Set)

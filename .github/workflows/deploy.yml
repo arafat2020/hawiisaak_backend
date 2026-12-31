@@ -59,7 +59,8 @@ jobs:
             sleep 10
 
             docker compose exec -T web python manage.py migrate --noinput
-            docker compose exec -T web python manage.py seed_client_catalog
+            docker compose exec -T web python manage.py load_unified_dataset
+            docker compose exec -T web python manage.py load_new_to_fitness_plans
 
             docker image prune -f
 

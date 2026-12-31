@@ -59,7 +59,7 @@ class Command(BaseCommand):
                     or WorkoutPlan.objects.filter(title__iexact=cfg['title']).first())
             cat = Category.objects.filter(name__iexact=cfg['category']).first()
             fields = dict(program='new_to_fitness', location=loc, level='beginner', goal=cfg['goal'],
-                          description=cfg['description'], equipment_note=cfg['eq_note'], is_active=True,
+                          description=cfg['description'], equipment_note=cfg['eq_note'], is_active=True, is_retired=False,
                           min_session_duration=20, max_session_duration=45, min_days_per_week=3,
                           max_days_per_week=4, estimated_calories=210, category=cat)
             if plan is None:

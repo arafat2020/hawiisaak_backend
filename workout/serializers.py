@@ -120,6 +120,13 @@ def resolve_workout_image(obj, request=None):
     return pick_workout_network_image(title=title, muscle_group=muscles, body_region=body_region)
 
 
+def absolute_muscle_images(obj, request=None):
+    return [
+        {**item, 'image': request.build_absolute_uri(item['image']) if request else item['image']}
+        for item in obj.muscle_images or []
+    ]
+
+
 def resolve_workout_videos(obj, request=None):
     """All available mp4 qualities for a workout: {'480': url|None, '1080': url|None, '4k': url|None}."""
     def absolute(url):
@@ -416,7 +423,9 @@ class WorkoutDetailSerializer(serializers.ModelSerializer):
         return {
             'primary': target[0] if len(target) > 0 else '',
             'secondary': target[1:] if len(target) > 1 else [],
+            'images': absolute_muscle_images(obj, self.context.get('request')),
         }
+
 
     @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_equipment_details(self, obj):
@@ -1146,7 +1155,7 @@ class ScanEquipmentMatchSerializer(serializers.Serializer):
             'title': eq.title,
             'name': eq.title,
             'description': eq.description,
-            'image': eq.image.url if eq.image else None,
+            'image': resolve_equipment_image(eq, self.context.get('request')),
         }
 
 
@@ -1552,11 +1561,19 @@ class FitTrackWorkoutDetailSerializer(FitTrackWorkoutListSerializer):
 
     class Meta(FitTrackWorkoutListSerializer.Meta):
         fields = FitTrackWorkoutListSerializer.Meta.fields + [
-            'description', 'instructions', 'required_equipment',
+            'description', 'instructions', 'required_equipment', 'muscle_images',
         ]
+
+    muscle_images = serializers.SerializerMethodField()
+
+    @extend_schema_field(serializers.ListField(child=serializers.DictField()))
+    def get_muscle_images(self, obj):
+        return absolute_muscle_images(obj, self.context.get('request'))
 
     @extend_schema_field(serializers.CharField())
     def get_description(self, obj):
+        if obj.exercise_description:
+            return obj.exercise_description
         first_step = obj.steps.first()
         if first_step and first_step.description:
             return first_step.description

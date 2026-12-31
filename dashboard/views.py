@@ -219,7 +219,7 @@ class AdminEquipmentListView(APIView):
         responses={200: AdminEquipmentSerializer(many=True)}
     )
     def get(self, request):
-        qs = Equipment.objects.select_related('category').order_by('-created_at')
+        qs = Equipment.objects.filter(is_retired=False).select_related('category').order_by('-created_at')
 
         search = request.query_params.get('search')
         category = request.query_params.get('category')
@@ -242,7 +242,7 @@ class AdminEquipmentListView(APIView):
                 'id': equipment.id,
                 'equipment_name': equipment.title,
                 'category': equipment.category.name if equipment.category else None,
-                'exercises': equipment.workouts.count(),
+                'exercises': equipment.workouts.filter(is_retired=False).count(),
                 'scan_volume': scan_count,
                 'match_accuracy': round((matched_count / scan_count) * 100, 2) if scan_count else 0,
             })
@@ -264,7 +264,7 @@ class AdminWorkoutListView(APIView):
         responses={200: AdminWorkoutSerializer(many=True)}
     )
     def get(self, request):
-        qs = Workout.objects.prefetch_related('equipment').order_by('-created_at')
+        qs = Workout.objects.filter(is_retired=False).prefetch_related('equipment').order_by('-created_at')
 
         search = request.query_params.get('search')
         level = request.query_params.get('level')

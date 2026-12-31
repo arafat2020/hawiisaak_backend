@@ -1,6 +1,7 @@
 [
     {
         "exerciseId": "0001",
+        "hxId": "HX0596",
         "name": "dumbbell one arm press on exercise ball",
         "bodyPart": "chest",
         "equipment": "dumbbell",
@@ -20,10 +21,19 @@
             "Lower the dumbbell toward the chest, elbow at about 45 degrees.",
             "Press it back up until the arm is straight.",
             "Complete the reps without letting the hips drop, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0002",
+        "hxId": "HX0501",
         "name": "dumbbell decline shrug",
         "bodyPart": "back",
         "equipment": "dumbbell",
@@ -43,10 +53,18 @@
             "Shrug the shoulders up toward your ears as high as you can.",
             "Pause and squeeze the upper traps.",
             "Lower the shoulders fully and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0003",
+        "hxId": "HX1258",
         "name": "triceps stretch",
         "bodyPart": "upper arms",
         "equipment": "body weight",
@@ -65,10 +83,18 @@
             "Lean gently away from the bent arm until the stretch deepens along the back of the arm.",
             "Hold and breathe without forcing the shoulder up.",
             "Return to center and repeat on the other arm."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0005",
+        "hxId": "HX1319",
         "name": "dumbbell alternating lying triceps extension",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -88,10 +114,19 @@
             "Extend that elbow until the arm is straight again.",
             "Keep the other arm extended while you work.",
             "Alternate arms for the set."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0006",
+        "hxId": "HX1266",
         "name": "upward facing dog",
         "bodyPart": "back",
         "equipment": "body weight",
@@ -111,10 +146,19 @@
             "Roll the shoulders back and look slightly forward, lengthening the spine.",
             "Keep the legs active and the glutes lightly engaged.",
             "Lower the body to the floor with control and repeat, or hold the position while breathing."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/core.png",
+            "secondary": [
+                "muscles/glutes.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0007",
+        "hxId": "HX1320",
         "name": "cable upright seated row",
         "bodyPart": "back",
         "equipment": "cable",
@@ -134,10 +178,18 @@
             "Pull the handle straight back to your abdomen, leading with the elbows.",
             "Squeeze the shoulder blades together and keep the chest up.",
             "Return the handle until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/cable.png"
     },
     {
         "exerciseId": "0009",
+        "hxId": "HX0141",
         "name": "barbell lunge",
         "bodyPart": "upper legs",
         "equipment": "barbell",
@@ -157,10 +209,19 @@
             "Keep the front heel down and the torso upright until both knees are bent to about 90 degrees.",
             "Push through the front foot to return to standing.",
             "Alternate legs, or finish the reps on one side before switching."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0013",
+        "hxId": "HX0196",
         "name": "barbell side split squat v. 2",
         "bodyPart": "upper legs",
         "equipment": "barbell",
@@ -180,10 +241,19 @@
             "Keep both feet planted and the torso as upright as you can.",
             "Drive back through the bent leg and shift smoothly to the opposite side.",
             "Continue side to side for the desired number of repetitions."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/quadriceps.png",
+            "secondary": [
+                "muscles/glutes.png",
+                "muscles/lower_body.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0014",
+        "hxId": "HX1321",
         "name": "cable rope pushdown",
         "bodyPart": "upper arms",
         "equipment": "cable",
@@ -203,10 +273,19 @@
             "Push the rope down by straightening the elbows, then separate the ends beside your thighs.",
             "Squeeze the triceps at the bottom without letting the elbows swing forward.",
             "Bend the elbows to return the rope to about chest height and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/cable.png"
     },
     {
         "exerciseId": "0015",
+        "hxId": "HX0500",
         "name": "dumbbell decline one arm hammer press",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -226,10 +305,19 @@
             "Lower the dumbbell toward the lower chest, keeping the elbow close to the body.",
             "Press it back up until the arm is straight and the triceps are tight.",
             "Finish the reps, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/chest.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0018",
+        "hxId": "HX0833",
         "name": "hanging straight leg raise",
         "bodyPart": "waist",
         "equipment": "body weight",
@@ -249,10 +337,19 @@
             "Raise both legs in front of you until they are parallel to the floor or higher if you can.",
             "Pause and keep the abs braced.",
             "Lower the legs under control to the start and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/abs.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0019",
+        "hxId": "HX1322",
         "name": "weighted parallel-bar dip",
         "bodyPart": "upper arms",
         "equipment": "weighted",
@@ -272,10 +369,19 @@
             "Bend the elbows and lower until they are about 90 degrees.",
             "Stay controlled so the added weight does not pull you into a swing.",
             "Press back up until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/chest.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/weighted.png"
     },
     {
         "exerciseId": "0020",
+        "hxId": "HX1218",
         "name": "spine twist",
         "bodyPart": "waist",
         "equipment": "body weight",
@@ -294,10 +400,18 @@
             "Rotate the torso slowly to one side, turning from the waist.",
             "Return to center, then rotate to the other side.",
             "Keep the hips facing forward and continue alternating."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/abs.png",
+            "secondary": [
+                "muscles/glutes.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0022",
+        "hxId": "HX0465",
         "name": "dumbbell alternating preacher curl",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -316,10 +430,18 @@
             "Curl the dumbbell up toward the shoulder and squeeze.",
             "Lower it under control until the arm is straight.",
             "Switch arms and keep alternating."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0023",
+        "hxId": "HX0611",
         "name": "dumbbell one arm standing curl",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -338,10 +460,18 @@
             "Curl the dumbbell toward the shoulder without swinging the torso.",
             "Squeeze the biceps at the top.",
             "Lower until the arm is straight, finish the reps, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0025",
+        "hxId": "HX0630",
         "name": "dumbbell press on exercise ball",
         "bodyPart": "chest",
         "equipment": "dumbbell",
@@ -361,10 +491,19 @@
             "Keep the hips level and the glutes tight so the lower back does not sag.",
             "Lower the dumbbells until the elbows are just below the shoulders.",
             "Press up and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0026",
+        "hxId": "HX0531",
         "name": "dumbbell incline one arm fly on exercise ball",
         "bodyPart": "chest",
         "equipment": "dumbbell",
@@ -384,10 +523,19 @@
             "Lower until you feel a stretch in the chest, while the other arm stays stacked over the shoulder.",
             "Squeeze the chest to bring the working dumbbell back over the chest.",
             "Finish the reps, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0027",
+        "hxId": "HX0703",
         "name": "dumbbell standing alternating raise",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -407,10 +555,19 @@
             "Lower it under control.",
             "Raise the other dumbbell the same way.",
             "Keep alternating without swinging the torso."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/back_lats.png",
+                "muscles/chest.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0028",
+        "hxId": "HX0953",
         "name": "lever lying leg curl",
         "bodyPart": "upper legs",
         "equipment": "leverage machine",
@@ -430,10 +587,19 @@
             "Bend the knees and curl the pad toward the glutes.",
             "Squeeze the hamstrings at the top without lifting the hips.",
             "Lower the pad until the knees are nearly straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/hamstrings.png",
+            "secondary": [
+                "muscles/glutes.png",
+                "muscles/calves.png"
+            ]
+        },
+        "equipmentImage": "equipments/leverage_machine.png"
     },
     {
         "exerciseId": "0029",
+        "hxId": "HX0195",
         "name": "barbell side split squat",
         "bodyPart": "upper legs",
         "equipment": "barbell",
@@ -453,10 +619,19 @@
             "Keep the other leg mostly straight and both feet flat, with the chest up.",
             "Lower until the bending thigh is near parallel, without the knee caving in.",
             "Push through the bending foot to bring the feet back together, then repeat on the other side."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/quadriceps.png",
+            "secondary": [
+                "muscles/glutes.png",
+                "muscles/lower_body.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0032",
+        "hxId": "HX1294",
         "name": "weighted russian twist with legs up",
         "bodyPart": "waist",
         "equipment": "weighted",
@@ -475,10 +650,18 @@
             "Rotate the torso and the weight to one side, keeping the legs as still as you can.",
             "Return through the center and rotate to the other side.",
             "Keep the abs braced and continue alternating."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/abs.png",
+            "secondary": [
+                "muscles/quadriceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/weighted.png"
     },
     {
         "exerciseId": "0033",
+        "hxId": "HX0491",
         "name": "dumbbell cross body hammer curl",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -497,10 +680,18 @@
             "Keep the wrist neutral and the torso still.",
             "Lower that dumbbell, then curl the other arm across the body.",
             "Continue alternating."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0034",
+        "hxId": "HX0935",
         "name": "lever chest press",
         "bodyPart": "chest",
         "equipment": "leverage machine",
@@ -520,10 +711,19 @@
             "Press up and forward until the arms are extended in line with the upper chest.",
             "Keep the wrists straight and the shoulders down.",
             "Return the handles to the start under control and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/leverage_machine.png"
     },
     {
         "exerciseId": "0036",
+        "hxId": "HX0480",
         "name": "dumbbell biceps curl",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -542,10 +742,18 @@
             "Curl both dumbbells toward the shoulders without swinging the torso.",
             "Squeeze the biceps at the top.",
             "Lower the dumbbells until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0037",
+        "hxId": "HX0198",
         "name": "barbell single leg split squat",
         "bodyPart": "upper legs",
         "equipment": "barbell",
@@ -565,10 +773,19 @@
             "Lower the back knee toward the floor by bending the front knee, keeping the front heel down.",
             "Stop when the front thigh is about parallel to the floor and the torso is upright.",
             "Drive through the front foot to stand, finish the reps, then switch legs."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/quadriceps.png",
+            "secondary": [
+                "muscles/glutes.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0039",
+        "hxId": "HX0002",
         "name": "45° side bend",
         "bodyPart": "waist",
         "equipment": "body weight",
@@ -588,10 +805,19 @@
             "Bend your torso slowly to one side until your body is at about a 45-degree angle.",
             "Pause, then pull your torso back upright with the obliques on the working side.",
             "Repeat to the opposite side and continue alternating for the desired number of repetitions."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/abs.png",
+            "secondary": [
+                "muscles/back_lats.png",
+                "muscles/glutes.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0040",
+        "hxId": "HX0556",
         "name": "dumbbell lunge with biceps curl",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -611,10 +837,19 @@
             "Finish the curl as the back knee lowers toward the floor, keeping the elbows close to the ribs.",
             "Lower the dumbbells as you push through the front foot to stand.",
             "Alternate legs and keep the curl smooth on every step."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/glutes.png",
+                "muscles/quadriceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0042",
+        "hxId": "HX1323",
         "name": "sled 45° wide-stance leg press",
         "bodyPart": "upper legs",
         "equipment": "sled machine",
@@ -634,10 +869,19 @@
             "Lower until the knees bend and track out over the toes.",
             "Press the platform away by driving through the heels and mid-foot.",
             "Straighten the legs with control and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/lower_body.png"
+            ]
+        },
+        "equipmentImage": "equipments/sled_machine.png"
     },
     {
         "exerciseId": "0043",
+        "hxId": "HX0644",
         "name": "dumbbell rear lunge",
         "bodyPart": "upper legs",
         "equipment": "dumbbell",
@@ -657,10 +901,19 @@
             "Keep the front heel down and the chest up.",
             "Push through the front foot to return to standing.",
             "Alternate legs and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0044",
+        "hxId": "HX0431",
         "name": "chest dip",
         "bodyPart": "chest",
         "equipment": "body weight",
@@ -680,10 +933,19 @@
             "Lower yourself until the upper arms are about parallel to the floor and you feel a stretch in the chest.",
             "Keep the shoulders from shrugging up toward the ears.",
             "Press back up until the elbows are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0046",
+        "hxId": "HX0887",
         "name": "kettlebell goblet squat",
         "bodyPart": "upper legs",
         "equipment": "kettlebell",
@@ -703,10 +965,19 @@
             "Sit down between the hips, letting the elbows track inside the knees.",
             "Lower until the thighs are at least parallel.",
             "Stand by driving through the feet and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/kettlebell.png"
     },
     {
         "exerciseId": "0047",
+        "hxId": "HX0592",
         "name": "dumbbell one arm incline chest press",
         "bodyPart": "chest",
         "equipment": "dumbbell",
@@ -726,10 +997,19 @@
             "Press the dumbbell up until the arm is straight over the upper chest.",
             "Lower it until the elbow is just below the shoulder.",
             "Press up again, finish the reps, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0049",
+        "hxId": "HX0201",
         "name": "barbell skier",
         "bodyPart": "shoulders",
         "equipment": "barbell",
@@ -749,10 +1029,18 @@
             "Sweep the bar up and across toward one shoulder in a smooth arc.",
             "Guide it back down across the body and up toward the opposite shoulder.",
             "Keep the arms long and the torso from twisting, and continue the skiing rhythm for the set."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0050",
+        "hxId": "HX0170",
         "name": "barbell rear lunge v. 2",
         "bodyPart": "upper legs",
         "equipment": "barbell",
@@ -772,10 +1060,19 @@
             "Push through the front foot, but continue backward by stepping the other foot into the next lunge.",
             "Keep the torso upright and the front heel planted on every step.",
             "Travel backward for the desired number of steps, then rest and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0051",
+        "hxId": "HX1324",
         "name": "dumbbell overhead front raise",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -795,10 +1092,19 @@
             "Continue past shoulder height until the dumbbells are overhead.",
             "Keep the ribs down so the lower back does not arch to finish.",
             "Lower the dumbbells along the same arc to the thighs and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/back_lats.png",
+                "muscles/chest.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0052",
+        "hxId": "HX1325",
         "name": "dumbbell rotational bent-over row",
         "bodyPart": "back",
         "equipment": "dumbbell",
@@ -818,10 +1124,18 @@
             "Rotate the palms inward as you pull so they face each other at the top.",
             "Squeeze the shoulder blades, then reverse the rotation as you lower.",
             "Straighten the arms and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0055",
+        "hxId": "HX0303",
         "name": "cable kneeling crunch",
         "bodyPart": "waist",
         "equipment": "cable",
@@ -840,10 +1154,18 @@
             "Curl the torso down, bringing the elbows toward the thighs and exhaling as you crunch.",
             "Pause when the abs are fully shortened.",
             "Return slowly until the torso is upright and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/abs.png",
+            "secondary": [
+                "muscles/quadriceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/cable.png"
     },
     {
         "exerciseId": "0058",
+        "hxId": "HX0210",
         "name": "barbell standing close-grip curl",
         "bodyPart": "upper arms",
         "equipment": "barbell",
@@ -862,10 +1184,18 @@
             "Curl the bar toward your shoulders without swinging the hips.",
             "Squeeze the biceps at the top.",
             "Lower the bar until the elbows are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0059",
+        "hxId": "HX0731",
         "name": "dumbbell straight arm pullover",
         "bodyPart": "chest",
         "equipment": "dumbbell",
@@ -885,10 +1215,19 @@
             "Lower the dumbbells in an arc behind the head until you feel a stretch across the chest.",
             "Pull the dumbbells back over the chest using the chest and lats.",
             "Repeat for the desired number of repetitions."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/back_lats.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0060",
+        "hxId": "HX1174",
         "name": "smith decline bench press",
         "bodyPart": "chest",
         "equipment": "smith machine",
@@ -908,10 +1247,19 @@
             "Lower the bar to the lower chest along the machine's path.",
             "Press it up until the arms are straight.",
             "Rack the bar after the last repetition."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/smith_machine.png"
     },
     {
         "exerciseId": "0063",
+        "hxId": "HX0615",
         "name": "dumbbell one arm wrist curl",
         "bodyPart": "lower arms",
         "equipment": "dumbbell",
@@ -930,10 +1278,18 @@
             "Curl the wrist up as high as you can without lifting the forearm.",
             "Pause and squeeze the forearm.",
             "Lower the dumbbell, finish the reps, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/forearms.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0066",
+        "hxId": "HX0621",
         "name": "dumbbell one-arm wrist curl over bench",
         "bodyPart": "lower arms",
         "equipment": "dumbbell",
@@ -952,10 +1308,18 @@
             "Curl the wrist up and squeeze the forearm.",
             "Keep the elbow and forearm glued to the bench.",
             "Lower and repeat, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/forearms.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0067",
+        "hxId": "HX0828",
         "name": "hanging leg hip raise",
         "bodyPart": "waist",
         "equipment": "body weight",
@@ -975,10 +1339,19 @@
             "At the top, curl the pelvis and raise the hips so the knees travel a little higher.",
             "Pause when the abs are tight.",
             "Lower the legs slowly to a dead hang and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/abs.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0069",
+        "hxId": "HX0304",
         "name": "kneeling cable rear delt row with rope",
         "bodyPart": "shoulders",
         "equipment": "cable",
@@ -998,10 +1371,18 @@
             "Pull the rope toward your face, separating the ends and flaring the elbows out.",
             "Squeeze the rear delts when your hands are beside your ears.",
             "Let the arms straighten under control and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/cable.png"
     },
     {
         "exerciseId": "0073",
+        "hxId": "HX0980",
         "name": "lever seated hip adduction",
         "bodyPart": "upper legs",
         "equipment": "leverage machine",
@@ -1021,10 +1402,19 @@
             "Squeeze the legs together until the pads meet or the inner thighs are fully contracted.",
             "Pause and keep the torso against the back pad.",
             "Open the legs under control and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/lower_body.png",
+            "secondary": [
+                "muscles/glutes.png",
+                "muscles/quadriceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/leverage_machine.png"
     },
     {
         "exerciseId": "0076",
+        "hxId": "HX0156",
         "name": "barbell overhead squat",
         "bodyPart": "upper legs",
         "equipment": "barbell",
@@ -1044,10 +1434,19 @@
             "Sit into a squat while the arms stay locked and the bar stays over the middle of the foot.",
             "Descend as deep as you can with the heels down and the chest up.",
             "Stand by driving through the feet, keep the bar overhead, and repeat before returning the bar to the rack."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/quadriceps.png",
+            "secondary": [
+                "muscles/glutes.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0081",
+        "hxId": "HX0724",
         "name": "dumbbell standing triceps extension",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -1067,10 +1466,19 @@
             "Bend both elbows and lower the dumbbells behind the head.",
             "Extend the elbows until the arms are straight and the triceps are tight.",
             "Repeat without arching the lower back."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0082",
+        "hxId": "HX1053",
         "name": "prisoner half sit-up",
         "bodyPart": "waist",
         "equipment": "body weight",
@@ -1089,11 +1497,18 @@
             "Curl the shoulder blades off the floor and sit up about halfway.",
             "Pause when the abs are tight, without coming all the way to sitting.",
             "Lower the shoulders to the floor and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/abs.png",
+            "secondary": [
+                "muscles/quadriceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
-    
     {
         "exerciseId": "0083",
+        "hxId": "HX0698",
         "name": "dumbbell single leg split squat",
         "bodyPart": "upper legs",
         "equipment": "dumbbell",
@@ -1113,10 +1528,19 @@
             "Lower the back knee by bending the front knee, keeping the front heel down.",
             "Stop when the front thigh is near parallel and the torso is upright.",
             "Drive through the front foot to stand, finish the reps, then switch legs."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/quadriceps.png",
+            "secondary": [
+                "muscles/glutes.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0084",
+        "hxId": "HX0509",
         "name": "dumbbell front raise",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -1136,10 +1560,19 @@
             "Raise the dumbbells in front of you to about shoulder height.",
             "Pause without shrugging the shoulders up.",
             "Lower the dumbbells to the thighs and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/back_lats.png",
+                "muscles/chest.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0085",
+        "hxId": "HX0105",
         "name": "barbell clean-grip front squat",
         "bodyPart": "upper legs",
         "equipment": "barbell",
@@ -1159,10 +1592,19 @@
             "Sit straight down between your hips, keeping the elbows high so the bar does not roll forward.",
             "Descend until the thighs are at least parallel to the floor, with the heels staying down.",
             "Stand by driving the floor away, keeping the bar on the shoulders, and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0086",
+        "hxId": "HX1326",
         "name": "single-leg hamstring slide",
         "bodyPart": "upper legs",
         "equipment": "body weight",
@@ -1182,10 +1624,19 @@
             "Slide the working heel away until the leg is nearly straight, keeping the hips up.",
             "Pull the heel back toward the glutes by bending the knee and using the hamstring.",
             "Repeat, then switch legs."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/hamstrings.png",
+            "secondary": [
+                "muscles/glutes.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0087",
+        "hxId": "HX0179",
         "name": "barbell reverse preacher curl",
         "bodyPart": "upper arms",
         "equipment": "barbell",
@@ -1205,10 +1656,19 @@
             "Curl the bar toward your shoulders, keeping the wrists from collapsing.",
             "Squeeze at the top while the upper arms stay on the pad.",
             "Lower until the elbows are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0088",
+        "hxId": "HX0134",
         "name": "barbell incline row",
         "bodyPart": "back",
         "equipment": "barbell",
@@ -1228,11 +1688,18 @@
             "Pull the bar toward the lower chest by driving the elbows back and squeezing the shoulder blades.",
             "Pause when the bar is close to the bench.",
             "Lower the bar until your arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
-    
     {
         "exerciseId": "0090",
+        "hxId": "HX0687",
         "name": "dumbbell seated shoulder press",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -1252,10 +1719,19 @@
             "Press both dumbbells overhead until the arms are straight.",
             "Keep the head in a neutral position so the dumbbells can pass just in front of it if needed.",
             "Lower the dumbbells to the shoulders and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0091",
+        "hxId": "HX1327",
         "name": "glute bridge with feet on bench",
         "bodyPart": "upper legs",
         "equipment": "body weight",
@@ -1275,10 +1751,19 @@
             "Lift the hips until the body is a straight line from shoulders to knees.",
             "Squeeze the glutes at the top without arching the lower back hard.",
             "Lower the hips toward the floor and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/hamstrings.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0092",
+        "hxId": "HX1328",
         "name": "dumbbell rotating reverse fly",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -1298,10 +1783,18 @@
             "Raise the dumbbells out to the sides.",
             "Rotate the thumbs up as the arms reach about shoulder height.",
             "Lower the dumbbells and rotate back to the start, then repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0094",
+        "hxId": "HX0274",
         "name": "cable close-grip curl",
         "bodyPart": "upper arms",
         "equipment": "cable",
@@ -1320,10 +1813,18 @@
             "Curl the handle toward your shoulders without letting the elbows drift forward.",
             "Squeeze the biceps at the top.",
             "Lower until the arms are straight, still resisting the cable, and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/cable.png"
     },
     {
         "exerciseId": "0095",
+        "hxId": "HX0466",
         "name": "dumbbell seated alternating hammer curl",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -1342,10 +1843,18 @@
             "Curl one dumbbell toward the shoulder, turning nothing at the wrist so the thumb stays up.",
             "Lower that dumbbell, then curl the other arm.",
             "Alternate for the full set."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0096",
+        "hxId": "HX1106",
         "name": "run",
         "bodyPart": "cardio",
         "equipment": "body weight",
@@ -1366,10 +1875,20 @@
             "Land quietly under the hips and keep the breathing rhythmic.",
             "Hold a pace you can sustain for the planned time or distance.",
             "Slow to a walk to cool down when you finish."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/full_body.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/hamstrings.png",
+                "muscles/calves.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0097",
+        "hxId": "HX0470",
         "name": "dumbbell arnold press",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -1389,10 +1908,19 @@
             "Rotate the palms forward as the dumbbells pass your face.",
             "Finish with the arms overhead and the palms facing away.",
             "Reverse the rotation as you lower the dumbbells to the start and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0098",
+        "hxId": "HX0032",
         "name": "assisted standing pull-up",
         "bodyPart": "back",
         "equipment": "leverage machine",
@@ -1412,10 +1940,18 @@
             "Stand tall, brace your trunk, and pull your elbows down until your chin is above the bar.",
             "Squeeze the shoulder blades down and together at the top.",
             "Lower until the arms are straight again, keeping your feet quiet on the platform, and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/leverage_machine.png"
     },
     {
         "exerciseId": "0099",
+        "hxId": "HX1041",
         "name": "overhead triceps stretch",
         "bodyPart": "upper arms",
         "equipment": "body weight",
@@ -1434,10 +1970,18 @@
             "Use the other hand to gently draw the elbow a little farther.",
             "Hold the stretch and breathe, keeping the ribs down.",
             "Release and repeat on the other arm."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0100",
+        "hxId": "HX1176",
         "name": "smith clean-grip front squat",
         "bodyPart": "upper legs",
         "equipment": "smith machine",
@@ -1457,10 +2001,19 @@
             "Unrack the bar and brace.",
             "Squat until the thighs are at least parallel, keeping the elbows up.",
             "Stand to lockout and repeat, then rack the bar."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/smith_machine.png"
     },
     {
         "exerciseId": "0101",
+        "hxId": "HX1329",
         "name": "dumbbell neutral-grip wrist curl",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -1479,10 +2032,18 @@
             "Curl the wrists up, lifting the dumbbells without raising the forearms off the bench.",
             "Pause at the top, keeping the neutral grip.",
             "Lower the dumbbells under control and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0105",
+        "hxId": "HX0683",
         "name": "dumbbell seated palms up wrist curl",
         "bodyPart": "lower arms",
         "equipment": "dumbbell",
@@ -1501,10 +2062,18 @@
             "Curl both wrists up as high as you can.",
             "Keep the forearms on the thighs.",
             "Lower the dumbbells and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/forearms.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0106",
+        "hxId": "HX0746",
         "name": "dynamic chest stretch",
         "bodyPart": "chest",
         "equipment": "body weight",
@@ -1523,10 +2092,18 @@
             "Bring the arms forward and cross them gently in front of the chest.",
             "Keep the movement smooth and the shoulders down.",
             "Continue opening and crossing for the desired number of repetitions, breathing steadily."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0108",
+        "hxId": "HX1330",
         "name": "kneeling one-arm high cable row",
         "bodyPart": "back",
         "equipment": "cable",
@@ -1546,10 +2123,18 @@
             "Pull the handle down and straight back toward your lower ribs, keeping the elbow close to the body.",
             "Squeeze the shoulder blade back at the end of the pull.",
             "Straighten the arm slowly, finish the reps, then switch sides."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/cable.png"
     },
     {
         "exerciseId": "0109",
+        "hxId": "HX0503",
         "name": "dumbbell decline triceps extension",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -1569,10 +2154,19 @@
             "Bend the elbows and lower the dumbbells beside the head.",
             "Stop when the triceps are stretched and the elbows still point up.",
             "Extend the elbows to straighten the arms and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/chest.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0111",
+        "hxId": "HX0720",
         "name": "dumbbell standing overhead press",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -1592,10 +2186,19 @@
             "Press the dumbbells overhead until the arms are straight.",
             "Keep the bar path of the dumbbells close to the face.",
             "Lower them to the shoulders and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0112",
+        "hxId": "HX0613",
         "name": "dumbbell one arm triceps extension (on bench)",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -1615,10 +2218,19 @@
             "Straighten the elbow until the forearm is in line with the body.",
             "Squeeze the triceps and keep the upper arm still.",
             "Bend the elbow to lower the dumbbell, finish the reps, then switch sides."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0114",
+        "hxId": "HX1331",
         "name": "standing calf raise",
         "bodyPart": "lower legs",
         "equipment": "body weight",
@@ -1637,10 +2249,18 @@
             "Rise as high as you can onto the balls of your feet.",
             "Pause and squeeze the calves at the top.",
             "Lower the heels slowly below the starting height if you can, then repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/calves.png",
+            "secondary": [
+                "muscles/quadriceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0115",
+        "hxId": "HX1332",
         "name": "sled close-stance hack squat",
         "bodyPart": "upper legs",
         "equipment": "sled machine",
@@ -1660,10 +2280,19 @@
             "Bend the knees and lower until the thighs are near parallel, keeping the knees tracking forward.",
             "Keep the back on the pad the whole time.",
             "Press the platform away to stand and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/sled_machine.png"
     },
     {
         "exerciseId": "0116",
+        "hxId": "HX0168",
         "name": "barbell rear delt row",
         "bodyPart": "shoulders",
         "equipment": "barbell",
@@ -1683,10 +2312,18 @@
             "Pull the bar toward the upper chest, leading with the elbows out to the sides.",
             "Squeeze the rear delts when the bar is close to the chest.",
             "Lower the bar under control until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0117",
+        "hxId": "HX0659",
         "name": "dumbbell seated alternating press",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -1706,10 +2343,19 @@
             "Lower it to the shoulder as you begin pressing the other arm.",
             "Keep the torso from leaning toward the working side.",
             "Continue alternating for the set."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0118",
+        "hxId": "HX0654",
         "name": "dumbbell romanian deadlift",
         "bodyPart": "upper legs",
         "equipment": "dumbbell",
@@ -1729,10 +2375,19 @@
             "Lower the dumbbells along the legs until the hamstrings are stretched and the back is flat.",
             "Keep the dumbbells close to the body.",
             "Drive the hips forward to stand tall and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/hamstrings.png",
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0119",
+        "hxId": "HX0433",
         "name": "straight-bar chest dip",
         "bodyPart": "chest",
         "equipment": "body weight",
@@ -1752,10 +2407,19 @@
             "Bend the elbows and lower the chest toward the bar.",
             "Go as deep as the shoulders allow without pain.",
             "Press the bar down to straighten the arms and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0120",
+        "hxId": "HX1073",
         "name": "quarter sit-up",
         "bodyPart": "waist",
         "equipment": "body weight",
@@ -1774,10 +2438,18 @@
             "Curl the head and shoulders just off the floor.",
             "Pause in that small range without sitting all the way up.",
             "Lower the shoulders and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/abs.png",
+            "secondary": [
+                "muscles/quadriceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0121",
+        "hxId": "HX1333",
         "name": "dumbbell skull crusher",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -1797,10 +2469,19 @@
             "Bend the elbows and lower the dumbbells beside the ears, across the line of the face.",
             "Stop when the triceps are stretched and the elbows still point mostly upward.",
             "Extend the elbows and bring the dumbbells back over the chest, then repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0122",
+        "hxId": "HX1161",
         "name": "sled hack squat",
         "bodyPart": "upper legs",
         "equipment": "sled machine",
@@ -1820,10 +2501,19 @@
             "Lower by bending the knees until the thighs are about parallel.",
             "Keep the heels down and the back flat against the pad.",
             "Press back up until the legs are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/sled_machine.png"
     },
     {
         "exerciseId": "0124",
+        "hxId": "HX0495",
         "name": "dumbbell deadlift",
         "bodyPart": "upper legs",
         "equipment": "dumbbell",
@@ -1843,10 +2533,19 @@
             "Brace, then push the floor away and stand until the hips are straight.",
             "Keep the dumbbells close to the legs the whole way up.",
             "Hinge them back to the floor and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/hamstrings.png",
+                "muscles/quadriceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0125",
+        "hxId": "HX1334",
         "name": "forearm push-up",
         "bodyPart": "upper arms",
         "equipment": "body weight",
@@ -1866,10 +2565,19 @@
             "Follow with the other hand until you are in a push-up position on both palms.",
             "Lower one forearm back to the floor, then the other, returning to the forearm plank.",
             "Alternate which arm leads and keep the hips from rocking."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/chest.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0126",
+        "hxId": "HX0802",
         "name": "forward lunge",
         "bodyPart": "upper legs",
         "equipment": "body weight",
@@ -1889,10 +2597,19 @@
             "Keep the front heel down and the torso upright.",
             "Push through the front foot to return to standing.",
             "Alternate legs for the desired number of repetitions."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0127",
+        "hxId": "HX1057",
         "name": "pull-up",
         "bodyPart": "back",
         "equipment": "body weight",
@@ -1912,10 +2629,18 @@
             "Pull the elbows down until the chin is over the bar.",
             "Squeeze the lats at the top without craning the neck.",
             "Lower to a full hang and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0128",
+        "hxId": "HX0738",
         "name": "dumbbell upright row",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -1935,10 +2660,19 @@
             "Stop when the elbows are about shoulder height and the weights are near the chest.",
             "Keep the dumbbells close to the torso.",
             "Lower them to arm's length and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/back_lats.png",
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0131",
+        "hxId": "HX0958",
         "name": "lever one-arm high lateral row",
         "bodyPart": "back",
         "equipment": "leverage machine",
@@ -1958,10 +2692,18 @@
             "Pull the handle out to the side and back toward the shoulder, leading with the elbow.",
             "Squeeze the upper back when the elbow is in line with the torso.",
             "Return the handle slowly, finish the reps, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/leverage_machine.png"
     },
     {
         "exerciseId": "0132",
+        "hxId": "HX0100",
         "name": "barbell bench squat",
         "bodyPart": "upper legs",
         "equipment": "barbell",
@@ -1981,10 +2723,19 @@
             "Sit your hips down and back until you lightly touch the bench, keeping the chest up.",
             "Keep your weight through the mid-foot and do not relax onto the bench.",
             "Drive through the feet to stand tall, then squat back to the bench for the next rep."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/quadriceps.png",
+            "secondary": [
+                "muscles/glutes.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0133",
+        "hxId": "HX0513",
         "name": "dumbbell hammer curl",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -2003,10 +2754,18 @@
             "Curl both dumbbells up together, thumbs staying on top.",
             "Squeeze at shoulder height without rocking the torso.",
             "Lower both dumbbells to arm's length and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0135",
+        "hxId": "HX1335",
         "name": "treadmill run",
         "bodyPart": "cardio",
         "equipment": "body weight",
@@ -2027,10 +2786,20 @@
             "Keep the stride short and land under the hips, near the middle of the belt.",
             "Hold the pace for the planned time, adjusting the speed rather than overstriding.",
             "Slow the belt to a walk before you step off."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/full_body.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/hamstrings.png",
+                "muscles/calves.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0136",
+        "hxId": "HX1077",
         "name": "rear deltoid stretch",
         "bodyPart": "shoulders",
         "equipment": "body weight",
@@ -2049,10 +2818,18 @@
             "Keep the shoulder of the stretching arm down, away from the ear.",
             "Hold and breathe until you feel a stretch at the back of the shoulder.",
             "Release and repeat on the other arm."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0137",
+        "hxId": "HX1336",
         "name": "dumbbell waiter curl",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -2071,10 +2848,18 @@
             "Curl the dumbbell toward the shoulder.",
             "Squeeze the biceps at the top while the dumbbell stays vertical.",
             "Lower it to arm's length, finish the reps, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0138",
+        "hxId": "HX1337",
         "name": "sled 45° single-leg press",
         "bodyPart": "upper legs",
         "equipment": "sled machine",
@@ -2094,10 +2879,19 @@
             "Lower the sled by bending the working knee until it is near 90 degrees.",
             "Keep the heel down and the knee tracking over the toes.",
             "Press the platform away until the leg is straight, finish the reps, then switch legs."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/sled_machine.png"
     },
     {
         "exerciseId": "0142",
+        "hxId": "HX0519",
         "name": "dumbbell incline bench press",
         "bodyPart": "chest",
         "equipment": "dumbbell",
@@ -2117,10 +2911,19 @@
             "Press the dumbbells up until the arms are straight over the upper chest.",
             "Lower them until the elbows are just below the shoulders, feeling a stretch in the chest.",
             "Press up again and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/triceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0143",
+        "hxId": "HX1338",
         "name": "supported deep squat",
         "bodyPart": "upper legs",
         "equipment": "body weight",
@@ -2140,10 +2943,19 @@
             "Sit down into a deep squat, using the support for balance and keeping the heels down if you can.",
             "Keep the chest up and the knees tracking over the toes.",
             "Drive through the feet to stand, still holding the support lightly, and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/lower_body.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0144",
+        "hxId": "HX0487",
         "name": "dumbbell close-grip press",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -2163,10 +2975,19 @@
             "Lower the dumbbells toward the lower chest, keeping them close.",
             "Press them back up until the elbows are straight and the triceps are tight.",
             "Lower and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/chest.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0145",
+        "hxId": "HX0902",
         "name": "kettlebell seesaw press",
         "bodyPart": "shoulders",
         "equipment": "kettlebell",
@@ -2186,10 +3007,19 @@
             "As you lower it, begin pressing the other kettlebell so the arms move in opposite directions.",
             "Keep the ribs down and the body from swaying.",
             "Continue the seesaw rhythm for the set."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/kettlebell.png"
     },
     {
         "exerciseId": "0147",
+        "hxId": "HX0151",
         "name": "barbell one arm bent over row",
         "bodyPart": "back",
         "equipment": "barbell",
@@ -2209,10 +3039,18 @@
             "Let the working arm hang straight with the shoulder relaxed.",
             "Pull the bar toward your hip, driving the elbow back and squeezing the upper back.",
             "Lower the bar until the arm is straight, finish the reps, then switch sides."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0148",
+        "hxId": "HX0147",
         "name": "barbell lying preacher curl",
         "bodyPart": "upper arms",
         "equipment": "barbell",
@@ -2232,10 +3070,19 @@
             "Curl the bar toward your shoulders, keeping the upper arms on the pad.",
             "Squeeze the biceps at the top without lifting the chest off the bench.",
             "Lower the bar until the elbows are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0149",
+        "hxId": "HX1339",
         "name": "seated calf raise on leg press",
         "bodyPart": "lower legs",
         "equipment": "leverage machine",
@@ -2255,10 +3102,19 @@
             "Press the platform away by pointing the toes and contracting the calves.",
             "Pause at the top.",
             "Let the heels sink back for a stretch, then repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/calves.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/leverage_machine.png"
     },
     {
         "exerciseId": "0150",
+        "hxId": "HX0600",
         "name": "dumbbell one arm reverse wrist curl",
         "bodyPart": "lower arms",
         "equipment": "dumbbell",
@@ -2277,10 +3133,18 @@
             "Extend the wrist and lift the dumbbell as high as the forearm allows.",
             "Keep the forearm pinned to the support.",
             "Lower the dumbbell, finish the reps, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/forearms.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0151",
+        "hxId": "HX1340",
         "name": "lever chest press",
         "bodyPart": "chest",
         "equipment": "leverage machine",
@@ -2300,10 +3164,19 @@
             "Press the handles forward until the elbows are straight but not jammed.",
             "Squeeze the chest at the end of the press.",
             "Let the handles return until the elbows are just behind the chest and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/leverage_machine.png"
     },
     {
         "exerciseId": "0152",
+        "hxId": "HX0163",
         "name": "barbell prone incline curl",
         "bodyPart": "upper arms",
         "equipment": "barbell",
@@ -2323,10 +3196,19 @@
             "Curl the bar toward your forehead by bending only the elbows.",
             "Squeeze the biceps at the top while the chest stays on the bench.",
             "Lower the bar until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0154",
+        "hxId": "HX0534",
         "name": "dumbbell incline one arm lateral raise",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -2346,10 +3228,18 @@
             "Raise the dumbbell out to the side until the arm is about level with the shoulder.",
             "Keep the elbow softly straight and the wrist quiet.",
             "Lower under control, finish the reps, then switch sides."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0155",
+        "hxId": "HX1341",
         "name": "bench dip",
         "bodyPart": "upper arms",
         "equipment": "body weight",
@@ -2369,10 +3259,19 @@
             "Bend the elbows and lower the hips toward the floor, keeping the elbows pointing back.",
             "Stop when the upper arms are about parallel to the floor.",
             "Press through the palms until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/chest.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0157",
+        "hxId": "HX1342",
         "name": "dumbbell bent-over one-arm triceps extension",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -2392,10 +3291,19 @@
             "Straighten the elbow until the forearm lines up with the upper arm.",
             "Squeeze the triceps at lockout.",
             "Bend the elbow to lower the dumbbell, finish the reps, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0158",
+        "hxId": "HX0121",
         "name": "barbell full squat",
         "bodyPart": "upper legs",
         "equipment": "barbell",
@@ -2415,10 +3323,19 @@
             "Sit down as deep as you can while keeping the heels down, the knees tracking over the toes, and the chest up.",
             "Pass below parallel if your mobility allows it, without rounding the lower back.",
             "Drive through the whole foot to stand tall, then squat again."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0159",
+        "hxId": "HX1343",
         "name": "barbell side bend",
         "bodyPart": "waist",
         "equipment": "barbell",
@@ -2438,10 +3355,19 @@
             "Bend slowly to one side as far as you can without twisting or leaning forward.",
             "Use the obliques to pull your torso back to upright.",
             "Repeat to the other side and keep alternating under control."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/abs.png",
+            "secondary": [
+                "muscles/back_lats.png",
+                "muscles/glutes.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0162",
+        "hxId": "HX0886",
         "name": "kettlebell front squat",
         "bodyPart": "upper legs",
         "equipment": "kettlebell",
@@ -2461,10 +3387,19 @@
             "Keep the elbows up so the kettlebells stay in the rack.",
             "Descend until the thighs are at least parallel, heels down.",
             "Drive through the feet to stand and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/kettlebell.png"
     },
     {
         "exerciseId": "0163",
+        "hxId": "HX1344",
         "name": "side plank",
         "bodyPart": "waist",
         "equipment": "body weight",
@@ -2484,10 +3419,19 @@
             "Lower the hip a few inches toward the floor without resting.",
             "Lift the hip back to the straight line and squeeze the side of the waist.",
             "Repeat, then switch sides."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/abs.png",
+            "secondary": [
+                "muscles/glutes.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0165",
+        "hxId": "HX0522",
         "name": "dumbbell incline curl",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -2506,10 +3450,18 @@
             "Curl both dumbbells toward the shoulders.",
             "Squeeze the biceps at the top.",
             "Lower until the elbows are straight and the biceps are stretched, then repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0168",
+        "hxId": "HX0952",
         "name": "lever leg extension",
         "bodyPart": "upper legs",
         "equipment": "leverage machine",
@@ -2528,10 +3480,18 @@
             "Extend the knees until the legs are straight and the quads are tight.",
             "Pause without swinging the weight.",
             "Lower the pad until the knees are bent and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/quadriceps.png",
+            "secondary": [
+                "muscles/glutes.png"
+            ]
+        },
+        "equipmentImage": "equipments/leverage_machine.png"
     },
     {
         "exerciseId": "0169",
+        "hxId": "HX1345",
         "name": "dumbbell seated neutral-grip press",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -2551,10 +3511,19 @@
             "Finish with the arms overhead and the dumbbells close but not crashing together.",
             "Lower them to shoulder height with the elbows tracking forward.",
             "Repeat for the desired number of repetitions."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0171",
+        "hxId": "HX1346",
         "name": "assisted close-grip neutral pull-up",
         "bodyPart": "back",
         "equipment": "leverage machine",
@@ -2574,10 +3543,18 @@
             "Pull your chest toward the handles by driving your elbows down toward your ribs.",
             "Pause when your chin clears the handles and squeeze the lats.",
             "Lower under control until your arms are straight, then repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/leverage_machine.png"
     },
     {
         "exerciseId": "0172",
+        "hxId": "HX1347",
         "name": "dumbbell single-arm lying triceps extension",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -2597,10 +3574,19 @@
             "Bend the elbow and lower the dumbbell beside the head.",
             "Extend the elbow until the arm is straight and the triceps are tight.",
             "Complete the reps on that arm, then switch sides."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0173",
+        "hxId": "HX0512",
         "name": "dumbbell goblet squat",
         "bodyPart": "upper legs",
         "equipment": "dumbbell",
@@ -2620,10 +3606,19 @@
             "Sit down between your hips, keeping the dumbbell close and the chest up.",
             "Descend until the thighs are at least parallel and the elbows pass inside the knees.",
             "Drive through the feet to stand and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/quadriceps.png",
+            "secondary": [
+                "muscles/glutes.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0174",
+        "hxId": "HX0929",
         "name": "lever assisted chin-up",
         "bodyPart": "back",
         "equipment": "leverage machine",
@@ -2643,10 +3638,18 @@
             "Pull the chest toward the handles by driving the elbows down.",
             "Pause when the chin clears the handles and the lats are tight.",
             "Lower until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/leverage_machine.png"
     },
     {
         "exerciseId": "0175",
+        "hxId": "HX0674",
         "name": "dumbbell seated lateral raise",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -2666,10 +3669,18 @@
             "Raise the dumbbells out to the sides until the arms are about parallel to the floor.",
             "Pause with the shoulders down, away from the ears.",
             "Lower the dumbbells slowly and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0176",
+        "hxId": "HX1043",
         "name": "pelvic tilt into bridge",
         "bodyPart": "upper legs",
         "equipment": "body weight",
@@ -2689,10 +3700,19 @@
             "Continue the movement by lifting the hips into a bridge.",
             "Squeeze the glutes at the top, keeping the ribs down.",
             "Lower the hips and return to the pelvic tilt, then repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/hamstrings.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0179",
+        "hxId": "HX0606",
         "name": "dumbbell one arm seated hammer curl",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -2711,10 +3731,18 @@
             "Curl the dumbbell toward the shoulder, keeping the thumb on top.",
             "Squeeze, then lower until the arm is straight.",
             "Finish the reps and switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0180",
+        "hxId": "HX0155",
         "name": "barbell one leg squat",
         "bodyPart": "upper legs",
         "equipment": "barbell",
@@ -2734,10 +3762,19 @@
             "Sit down on the standing leg, reaching the free leg forward to help you balance.",
             "Lower as far as you can with the heel down and the torso as upright as possible.",
             "Drive through the standing foot to stand, complete your reps, then switch legs."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/quadriceps.png",
+            "secondary": [
+                "muscles/glutes.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0181",
+        "hxId": "HX1348",
         "name": "dumbbell lying one-arm rear delt raise",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -2757,10 +3794,18 @@
             "Raise the dumbbell out to the side until the upper arm is about level with the back.",
             "Squeeze the rear delt at the top.",
             "Lower the dumbbell, finish the reps, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0182",
+        "hxId": "HX1170",
         "name": "smith bent over row",
         "bodyPart": "back",
         "equipment": "smith machine",
@@ -2780,10 +3825,18 @@
             "Pull the bar to the lower chest, driving the elbows back.",
             "Squeeze the shoulder blades, keeping the back flat.",
             "Lower the bar along the rails until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/smith_machine.png"
     },
     {
         "exerciseId": "0186",
+        "hxId": "HX0717",
         "name": "dumbbell standing one arm extension",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -2803,10 +3856,19 @@
             "Bend the elbow and lower the dumbbell behind the head.",
             "Extend the elbow until the arm is straight overhead.",
             "Repeat, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0187",
+        "hxId": "HX1349",
         "name": "dumbbell overhand triceps extension",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -2826,10 +3888,19 @@
             "Bend the elbows and lower the dumbbells toward the sides of the head, keeping the palms down.",
             "Stop when the triceps are stretched.",
             "Extend the elbows to straighten the arms and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0190",
+        "hxId": "HX0442",
         "name": "close-grip push-up",
         "bodyPart": "upper arms",
         "equipment": "body weight",
@@ -2849,10 +3920,19 @@
             "Lower the chest toward the floor by bending the elbows.",
             "Stop when the chest is just above the floor or the hands.",
             "Press the floor away until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/chest.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0192",
+        "hxId": "HX0474",
         "name": "dumbbell bench seated press",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -2872,10 +3952,19 @@
             "Press the dumbbells up until the arms are straight overhead.",
             "Keep the dumbbells from crashing together at the top.",
             "Lower them to shoulder height and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0193",
+        "hxId": "HX1350",
         "name": "cable squat curl",
         "bodyPart": "upper arms",
         "equipment": "cable",
@@ -2895,10 +3984,19 @@
             "Keep the hips down and the chest up.",
             "Curl the bar toward your shoulders, moving only the forearms.",
             "Lower the bar until the elbows are straight and repeat, staying in the squat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/cable.png"
     },
     {
         "exerciseId": "0194",
+        "hxId": "HX0443",
         "name": "close-grip push-up (on knees)",
         "bodyPart": "upper arms",
         "equipment": "body weight",
@@ -2918,10 +4016,19 @@
             "Keep the elbows pointing back and lower the chest toward the floor.",
             "Pause just above the floor.",
             "Press back up until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/chest.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0195",
+        "hxId": "HX0587",
         "name": "dumbbell one arm decline chest press",
         "bodyPart": "chest",
         "equipment": "dumbbell",
@@ -2941,10 +4048,19 @@
             "Lower the dumbbell toward the lower chest, keeping the elbow at about 45 degrees.",
             "Press it back up until the arm is straight.",
             "Finish the reps, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0197",
+        "hxId": "HX1351",
         "name": "weighted close-grip chin-up",
         "bodyPart": "back",
         "equipment": "weighted",
@@ -2964,10 +4080,18 @@
             "Pull the chest toward the bar until the chin clears it.",
             "Squeeze the lats at the top.",
             "Lower to a full hang and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/weighted.png"
     },
     {
         "exerciseId": "0198",
+        "hxId": "HX0143",
         "name": "barbell lying close-grip press",
         "bodyPart": "upper arms",
         "equipment": "barbell",
@@ -2987,10 +4111,19 @@
             "Lower the bar toward the upper chest by bending the elbows, keeping them tucked.",
             "Stop just before the bar reaches the chest and keep tension on the triceps.",
             "Press back to straight arms and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/chest.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0199",
+        "hxId": "HX0616",
         "name": "dumbbell one arm zottman preacher curl",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -3009,10 +4142,18 @@
             "At the top, rotate the palm down.",
             "Lower the dumbbell with the overhand grip until the elbow is straight.",
             "Rotate the palm up again and repeat, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0200",
+        "hxId": "HX0464",
         "name": "dumbbell alternating hammer preacher curl",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -3031,10 +4172,18 @@
             "Curl the dumbbell toward the shoulder without lifting the upper arm off the pad.",
             "Lower it until the elbow is straight, then curl the other arm.",
             "Continue alternating sides."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0201",
+        "hxId": "HX0700",
         "name": "dumbbell squat",
         "bodyPart": "upper legs",
         "equipment": "dumbbell",
@@ -3054,10 +4203,19 @@
             "Lower until the thighs are about parallel, keeping the heels down and the chest up.",
             "Keep the knees tracking over the toes.",
             "Drive through the feet to stand and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0204",
+        "hxId": "HX0119",
         "name": "barbell front raise and pullover",
         "bodyPart": "chest",
         "equipment": "barbell",
@@ -3077,10 +4235,19 @@
             "Continue the arc overhead and slightly behind the head into a controlled pullover stretch across the chest.",
             "Pause briefly where you feel the chest and lats lengthen, without bending the lower back.",
             "Bring the bar forward and down along the same arc until it returns to the thighs, then repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0205",
+        "hxId": "HX1352",
         "name": "half-squat jump",
         "bodyPart": "cardio",
         "equipment": "body weight",
@@ -3101,10 +4268,20 @@
             "Swing the arms and jump just off the floor, extending the hips and knees.",
             "Land softly on the mid-foot and sink straight into the next small squat.",
             "Keep a rhythm you can hold, and stop if the landings get loud or sloppy."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/full_body.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/glutes.png",
+                "muscles/calves.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0206",
+        "hxId": "HX0014",
         "name": "assisted kneeling chest dip",
         "bodyPart": "chest",
         "equipment": "leverage machine",
@@ -3124,10 +4301,19 @@
             "Lower your body by bending the elbows until your upper arms are about parallel to the floor.",
             "Press through the palms and squeeze the chest to raise your body until the elbows are nearly straight.",
             "Stop at the top without shrugging, then lower again for the next repetition."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/leverage_machine.png"
     },
     {
         "exerciseId": "0208",
+        "hxId": "HX0713",
         "name": "dumbbell standing kickback",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -3147,10 +4333,19 @@
             "Straighten the elbow and kick the dumbbell back.",
             "Squeeze the triceps and keep the upper arm still.",
             "Bend the elbow to return, finish the reps, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0210",
+        "hxId": "HX1353",
         "name": "dumbbell standing neutral-grip press",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -3170,10 +4365,19 @@
             "Press the dumbbells overhead, keeping the palms facing each other.",
             "Finish with the arms straight and the dumbbells close together.",
             "Lower them to the shoulders and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0211",
+        "hxId": "HX1354",
         "name": "nordic hamstring curl",
         "bodyPart": "upper legs",
         "equipment": "body weight",
@@ -3193,10 +4397,19 @@
             "Slowly lean the body forward, keeping the hips extended, so the knees straighten and the hamstrings lower you.",
             "Catch yourself with the hands if you need to at the bottom.",
             "Curl the hamstrings to pull the torso back to upright and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/hamstrings.png",
+            "secondary": [
+                "muscles/glutes.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0212",
+        "hxId": "HX1140",
         "name": "single arm push-up",
         "bodyPart": "chest",
         "equipment": "body weight",
@@ -3216,10 +4429,19 @@
             "Brace the whole body so the hips do not twist.",
             "Lower the chest toward the floor on the working arm.",
             "Press back up until that arm is straight, finish the reps, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0213",
+        "hxId": "HX0117",
         "name": "barbell front chest squat",
         "bodyPart": "upper legs",
         "equipment": "barbell",
@@ -3239,10 +4461,19 @@
             "Sit down between your hips while keeping the chest tall so the bar stays put.",
             "Lower until the thighs are about parallel to the floor, with the heels flat.",
             "Drive up to a full stand and repeat for the desired number of repetitions."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0214",
+        "hxId": "HX1355",
         "name": "lying leg raise on bench",
         "bodyPart": "waist",
         "equipment": "body weight",
@@ -3261,10 +4492,18 @@
             "Raise the legs until they are vertical, or as high as you can with straight knees.",
             "Pause and keep the abs braced.",
             "Lower the legs until they are just above the bench and repeat without swinging."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/abs.png",
+            "secondary": [
+                "muscles/quadriceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0215",
+        "hxId": "HX0229",
         "name": "barbell upright row v. 3",
         "bodyPart": "shoulders",
         "equipment": "barbell",
@@ -3284,10 +4523,19 @@
             "Stop when the bar reaches the upper chest and the elbows are near shoulder height.",
             "Pause briefly and keep the neck relaxed.",
             "Lower the bar to arm's length and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/back_lats.png",
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0216",
+        "hxId": "HX0131",
         "name": "barbell incline bench press",
         "bodyPart": "chest",
         "equipment": "barbell",
@@ -3307,10 +4555,19 @@
             "Lower the bar to the upper chest, just below the collarbones, with the elbows under the bar.",
             "Press the bar up until your arms are straight and the upper chest is tight.",
             "Lower under control and repeat, then rack the bar."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/triceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0217",
+        "hxId": "HX1092",
         "name": "reverse hyper on flat bench",
         "bodyPart": "upper legs",
         "equipment": "body weight",
@@ -3330,10 +4587,19 @@
             "Lift the legs by squeezing the glutes until they are about in line with the torso.",
             "Pause without swinging.",
             "Lower the legs under control and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/hamstrings.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0218",
+        "hxId": "HX0191",
         "name": "barbell seated overhead triceps extension",
         "bodyPart": "upper arms",
         "equipment": "barbell",
@@ -3353,10 +4619,19 @@
             "Bend the elbows and lower the bar behind your head until the triceps are stretched.",
             "Keep the ribs down so the lower back does not arch to finish the rep.",
             "Extend the elbows to lock the bar overhead and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0219",
+        "hxId": "HX0169",
         "name": "barbell rear lunge",
         "bodyPart": "upper legs",
         "equipment": "barbell",
@@ -3376,10 +4651,19 @@
             "Keep the front shin close to vertical and the torso upright.",
             "Push through the front heel to bring the back foot forward to the start.",
             "Alternate legs for the desired number of repetitions."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0221",
+        "hxId": "HX1356",
         "name": "feet-elevated glute bridge",
         "bodyPart": "upper legs",
         "equipment": "body weight",
@@ -3399,10 +4683,19 @@
             "Press the heels down and lift the hips until the body is straight from shoulders to knees.",
             "Squeeze the glutes at the top.",
             "Lower the hips toward the floor and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/hamstrings.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0223",
+        "hxId": "HX1039",
         "name": "otis up",
         "bodyPart": "waist",
         "equipment": "weighted",
@@ -3421,10 +4714,18 @@
             "Curl the head, shoulders, and torso up until you are sitting tall.",
             "Pause at the top without pulling on the neck.",
             "Lower slowly to the floor and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/abs.png",
+            "secondary": [
+                "muscles/quadriceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/weighted.png"
     },
     {
         "exerciseId": "0224",
+        "hxId": "HX0459",
         "name": "diamond push-up",
         "bodyPart": "upper arms",
         "equipment": "body weight",
@@ -3444,10 +4745,19 @@
             "Lower the chest toward the diamond.",
             "Pause just above your hands.",
             "Press the floor away until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/chest.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0225",
+        "hxId": "HX0106",
         "name": "barbell close-grip bench press",
         "bodyPart": "upper arms",
         "equipment": "barbell",
@@ -3467,10 +4777,19 @@
             "Lower the bar to the lower chest, keeping the elbows close to your sides.",
             "Press the bar up until the elbows are straight and the triceps are tight.",
             "Lower under control and repeat for the desired number of repetitions."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/chest.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0228",
+        "hxId": "HX0233",
         "name": "barbell wide-grip upright row",
         "bodyPart": "shoulders",
         "equipment": "barbell",
@@ -3490,10 +4809,18 @@
             "Pull the bar up toward the upper chest, flaring the elbows out to the sides.",
             "Pause when the elbows are about level with the shoulders.",
             "Lower the bar slowly to the start and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0229",
+        "hxId": "HX0576",
         "name": "dumbbell lying supination",
         "bodyPart": "lower arms",
         "equipment": "dumbbell",
@@ -3512,10 +4839,18 @@
             "Rotate the forearm until the palm faces up, turning the dumbbell in a controlled half-turn.",
             "Pause, then rotate back until the palm faces down.",
             "Repeat, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/forearms.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0231",
+        "hxId": "HX1357",
         "name": "step-back overhead reach",
         "bodyPart": "waist",
         "equipment": "body weight",
@@ -3535,10 +4870,19 @@
             "Reach both arms overhead and lengthen through the sides of the waist.",
             "Hold briefly, feeling the abs and trunk stay long.",
             "Return the foot and arms to the start, then step back with the other leg."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/abs.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/glutes.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0232",
+        "hxId": "HX0128",
         "name": "barbell guillotine bench press",
         "bodyPart": "chest",
         "equipment": "barbell",
@@ -3558,10 +4902,19 @@
             "Lower the bar slowly toward the base of the neck, flaring the elbows and stopping at a deep chest stretch.",
             "Keep the bar under control and do not bounce it off the neck.",
             "Press the bar back over the upper chest until the arms are straight, then repeat and rack it with help."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/triceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0233",
+        "hxId": "HX0225",
         "name": "barbell sumo deadlift",
         "bodyPart": "upper legs",
         "equipment": "barbell",
@@ -3581,10 +4934,19 @@
             "Push your knees out over the toes and brace.",
             "Push the floor away and stand until the hips are straight, keeping the bar close.",
             "Hinge the bar back to the floor between your legs and reset for the next rep."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0234",
+        "hxId": "HX1358",
         "name": "dumbbell reverse-grip concentration curl",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -3603,10 +4965,18 @@
             "Curl the dumbbell toward the shoulder, keeping the palm down.",
             "Squeeze at the top without moving the upper arm off the thigh.",
             "Lower until the elbow is straight, finish the reps, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0235",
+        "hxId": "HX0841",
         "name": "impossible dips",
         "bodyPart": "upper arms",
         "equipment": "body weight",
@@ -3626,10 +4996,19 @@
             "Bend the elbows and lower the body toward the floor, keeping the hips up and the legs straight.",
             "Go as deep as the shoulders allow with control.",
             "Press through the palms until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/chest.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0238",
+        "hxId": "HX1232",
         "name": "standing lateral stretch",
         "bodyPart": "back",
         "equipment": "body weight",
@@ -3648,10 +5027,18 @@
             "Keep the hips still and both feet planted.",
             "Hold and breathe, then return to upright.",
             "Repeat on the other side."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0239",
+        "hxId": "HX0340",
         "name": "cable pulldown",
         "bodyPart": "back",
         "equipment": "cable",
@@ -3671,10 +5058,18 @@
             "Pull the bar down toward the upper chest by driving the elbows down and in.",
             "Pause when the bar is near the chest and the shoulder blades are down.",
             "Let the bar rise until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/cable.png"
     },
     {
         "exerciseId": "0240",
+        "hxId": "HX0872",
         "name": "kettlebell alternating press",
         "bodyPart": "shoulders",
         "equipment": "kettlebell",
@@ -3694,10 +5089,19 @@
             "Lower it to the rack as you set up the other side.",
             "Press the second kettlebell the same way.",
             "Keep alternating without leaning away from the working arm."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/kettlebell.png"
     },
     {
         "exerciseId": "0243",
+        "hxId": "HX0550",
         "name": "dumbbell kickback",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -3717,10 +5121,19 @@
             "Straighten the elbow, kicking the dumbbell back until the arm is in line with the body.",
             "Squeeze the triceps and keep the upper arm still.",
             "Bend the elbow to return, finish the reps, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0245",
+        "hxId": "HX0895",
         "name": "kettlebell one arm row",
         "bodyPart": "back",
         "equipment": "kettlebell",
@@ -3740,10 +5153,18 @@
             "Row the kettlebell toward the hip, pulling the elbow back.",
             "Squeeze the upper back at the top.",
             "Lower it until the arm is straight, finish the reps, then switch sides."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/kettlebell.png"
     },
     {
         "exerciseId": "0246",
+        "hxId": "HX0115",
         "name": "barbell drag curl",
         "bodyPart": "upper arms",
         "equipment": "barbell",
@@ -3763,10 +5184,19 @@
             "Pull your elbows back and up so the bar drags up your stomach and chest.",
             "Squeeze the biceps when the bar reaches about lower-chest height.",
             "Lower the bar along the same path until your arms are straight, then repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0247",
+        "hxId": "HX1283",
         "name": "weighted hanging leg-hip raise",
         "bodyPart": "waist",
         "equipment": "weighted",
@@ -3786,10 +5216,19 @@
             "Curl the pelvis at the top so the hips rise.",
             "Pause when the abs are tight.",
             "Lower slowly to a dead hang and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/abs.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/weighted.png"
     },
     {
         "exerciseId": "0248",
+        "hxId": "HX0875",
         "name": "kettlebell alternating row",
         "bodyPart": "back",
         "equipment": "kettlebell",
@@ -3809,10 +5248,18 @@
             "Lower it, then row the other kettlebell.",
             "Keep the hips still and the torso from rotating.",
             "Continue alternating for the set."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/kettlebell.png"
     },
     {
         "exerciseId": "0249",
+        "hxId": "HX0224",
         "name": "barbell straight leg deadlift",
         "bodyPart": "upper legs",
         "equipment": "barbell",
@@ -3832,10 +5279,19 @@
             "Push the hips back and slide the bar down the legs until the hamstrings are stretched and the back stays flat.",
             "Keep the bar close and the chest proud at the bottom.",
             "Drive the hips forward to stand tall and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/hamstrings.png",
+            "secondary": [
+                "muscles/glutes.png",
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0250",
+        "hxId": "HX0180",
         "name": "barbell reverse wrist curl",
         "bodyPart": "lower arms",
         "equipment": "barbell",
@@ -3854,10 +5310,18 @@
             "Extend the wrists and lift the bar as high as the forearms allow, without lifting the forearms off the support.",
             "Pause at the top and feel the top of the forearms working.",
             "Lower the bar under control and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/forearms.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0251",
+        "hxId": "HX0542",
         "name": "dumbbell incline shoulder raise",
         "bodyPart": "chest",
         "equipment": "dumbbell",
@@ -3877,10 +5341,19 @@
             "Raise the dumbbells in an arc until they are over the upper chest.",
             "At the top, reach the hands a little farther toward the ceiling so the shoulder blades slide forward.",
             "Lower the dumbbells along the same arc and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/core.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/chest.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0254",
+        "hxId": "HX0458",
         "name": "deep push-up",
         "bodyPart": "chest",
         "equipment": "dumbbell (used as handles for deeper range)",
@@ -3900,10 +5373,19 @@
             "Lower the chest between the dumbbells, going deeper than a push-up on the floor.",
             "Keep the elbows at about 45 degrees and the hips from sagging.",
             "Press back up until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0255",
+        "hxId": "HX0669",
         "name": "dumbbell seated curl",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -3922,10 +5404,18 @@
             "Curl both dumbbells toward the shoulders.",
             "Squeeze the biceps at the top without leaning back.",
             "Lower until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0256",
+        "hxId": "HX0555",
         "name": "dumbbell lunge",
         "bodyPart": "upper legs",
         "equipment": "dumbbell",
@@ -3945,10 +5435,19 @@
             "Keep the front heel down and the torso upright.",
             "Push through the front foot to return to standing.",
             "Alternate legs for the desired number of repetitions."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0257",
+        "hxId": "HX0507",
         "name": "dumbbell fly on exercise ball",
         "bodyPart": "chest",
         "equipment": "dumbbell",
@@ -3968,10 +5467,19 @@
             "Open the arms out to the sides until you feel a stretch across the chest.",
             "Keep the elbow bend the same throughout.",
             "Squeeze the chest to bring the dumbbells back together over the chest and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0260",
+        "hxId": "HX1185",
         "name": "smith machine biceps curl",
         "bodyPart": "upper arms",
         "equipment": "smith machine",
@@ -3990,10 +5498,18 @@
             "Curl the bar toward the shoulders, letting it ride the rails.",
             "Squeeze the biceps at the top without swinging.",
             "Lower the bar until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/smith_machine.png"
     },
     {
         "exerciseId": "0262",
+        "hxId": "HX1253",
         "name": "triceps dip",
         "bodyPart": "upper arms",
         "equipment": "body weight",
@@ -4013,10 +5529,19 @@
             "Bend the elbows straight back and lower until they are about 90 degrees.",
             "Keep the shoulders from shrugging up.",
             "Press back up until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/chest.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0263",
+        "hxId": "HX0349",
         "name": "cable rear pulldown",
         "bodyPart": "back",
         "equipment": "cable",
@@ -4036,10 +5561,18 @@
             "Pull the bar down toward the upper chest and the top of the back, sending the elbows down and back.",
             "Stop when the bar is near chin or upper-chest height and the lats are tight.",
             "Return the bar overhead under control and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/cable.png"
     },
     {
         "exerciseId": "0266",
+        "hxId": "HX0742",
         "name": "dumbbell w-press",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -4059,10 +5592,19 @@
             "Press the dumbbells up until the arms are straight overhead.",
             "Lower them back to the W position, elbows pointing down.",
             "Repeat without shrugging the shoulders."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0267",
+        "hxId": "HX0492",
         "name": "dumbbell cross body hammer curl v. 2",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -4081,10 +5623,18 @@
             "Keep the elbow close to the rib cage and the wrist from twisting.",
             "Lower the dumbbell along the same diagonal path.",
             "Alternate arms for the set."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0268",
+        "hxId": "HX0573",
         "name": "dumbbell lying rear delt row",
         "bodyPart": "back",
         "equipment": "dumbbell",
@@ -4104,10 +5654,19 @@
             "Squeeze the shoulder blades together at the top.",
             "Keep the chest on the bench so the back does the work.",
             "Lower the dumbbells until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0273",
+        "hxId": "HX0730",
         "name": "dumbbell stiff leg deadlift",
         "bodyPart": "upper legs",
         "equipment": "dumbbell",
@@ -4127,10 +5686,19 @@
             "Go as far as the hamstrings allow while the back stays flat and the knees barely bend.",
             "Keep the weights from swinging away from the body.",
             "Drive the hips forward to stand and squeeze the glutes, then repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/hamstrings.png",
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0276",
+        "hxId": "HX0366",
         "name": "cable rope seated row",
         "bodyPart": "back",
         "equipment": "cable",
@@ -4150,10 +5718,18 @@
             "Pull the rope toward your stomach, driving the elbows back.",
             "Separate the ends as you finish and squeeze the shoulder blades.",
             "Straighten the arms slowly and repeat without leaning back to start the pull."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/cable.png"
     },
     {
         "exerciseId": "0278",
+        "hxId": "HX0549",
         "name": "dumbbell iron cross",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -4173,10 +5749,18 @@
             "Raise both arms out to the sides until they are parallel to the floor, elbows softly straight.",
             "Hold the T position and keep the shoulders down away from the ears.",
             "Lower the dumbbells slowly and repeat, or hold for the prescribed time."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0279",
+        "hxId": "HX0633",
         "name": "dumbbell prone incline hammer curl",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -4195,10 +5779,18 @@
             "Curl both dumbbells up toward the shoulders, thumbs staying on top.",
             "Squeeze at the top without lifting the chest.",
             "Lower until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0280",
+        "hxId": "HX0099",
         "name": "barbell bench press",
         "bodyPart": "chest",
         "equipment": "barbell",
@@ -4218,10 +5810,19 @@
             "Lower the bar to the mid-chest, keeping the elbows at roughly 45 degrees from your sides.",
             "Press the bar up and slightly back until your arms are straight over the shoulders.",
             "Rack the bar after the last repetition, or continue for the desired number of reps."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0282",
+        "hxId": "HX0608",
         "name": "dumbbell one-arm shoulder press",
         "bodyPart": "shoulders",
         "equipment": "dumbbell",
@@ -4241,10 +5842,19 @@
             "Press the dumbbell overhead until the arm is straight and the biceps is near the ear.",
             "Keep the dumbbell from drifting out to the side.",
             "Lower it to the shoulder, finish the reps, then switch arms."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0284",
+        "hxId": "HX0108",
         "name": "barbell deadlift",
         "bodyPart": "upper legs",
         "equipment": "barbell",
@@ -4264,10 +5874,19 @@
             "Flatten your back, pull the slack out of the bar, and brace your trunk.",
             "Push the floor away and stand until your hips and knees are straight, with the bar staying close to your body.",
             "Hinge the bar back to the floor under control and reset for the next repetition."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/hamstrings.png",
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0285",
+        "hxId": "HX0120",
         "name": "barbell front squat",
         "bodyPart": "upper legs",
         "equipment": "barbell",
@@ -4287,10 +5906,19 @@
             "Brace, then sit down between your hips while the elbows stay up.",
             "Descend to at least parallel, keeping the heels down and the bar from tipping forward.",
             "Stand to full hip and knee extension and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0286",
+        "hxId": "HX0145",
         "name": "barbell lying extension",
         "bodyPart": "upper arms",
         "equipment": "barbell",
@@ -4310,10 +5938,19 @@
             "Bend the elbows and lower the bar toward the forehead or just behind it.",
             "Stop before the bar touches, with the elbows pointing at the ceiling.",
             "Extend the elbows until the arms are straight and the triceps are squeezed, then repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0287",
+        "hxId": "HX0242",
         "name": "bench dip on floor",
         "bodyPart": "upper arms",
         "equipment": "body weight",
@@ -4333,10 +5970,19 @@
             "Lift the hips so the weight is on your hands and heels.",
             "Bend the elbows straight back and lower your hips toward the floor.",
             "Press through the palms until the arms are straight, then repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/chest.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0288",
+        "hxId": "HX0462",
         "name": "dumbbell alternating biceps curl",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -4355,10 +6001,18 @@
             "Squeeze the biceps at the top, then lower that dumbbell to arm's length.",
             "Curl the other arm the same way.",
             "Keep alternating for the desired number of repetitions."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/biceps.png",
+            "secondary": [
+                "muscles/forearms.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0289",
+        "hxId": "HX1061",
         "name": "push-up",
         "bodyPart": "chest",
         "equipment": "body weight",
@@ -4378,10 +6032,19 @@
             "Bend the elbows and lower the chest toward the floor, elbows at about 45 degrees.",
             "Stop when the chest is just above the floor.",
             "Press the floor away until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/shoulders.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0290",
+        "hxId": "HX1359",
         "name": "barbell wide-grip bench press",
         "bodyPart": "chest",
         "equipment": "barbell",
@@ -4401,10 +6064,19 @@
             "Unrack the bar and lower it to the mid-chest, letting the elbows travel out.",
             "Touch the chest lightly and keep the wrists over the elbows.",
             "Press the bar back up over the chest and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/chest.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/triceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0291",
+        "hxId": "HX0476",
         "name": "dumbbell bent over row",
         "bodyPart": "back",
         "equipment": "dumbbell",
@@ -4424,10 +6096,18 @@
             "Row the dumbbells toward the lower ribs, driving the elbows back.",
             "Squeeze the shoulder blades at the top.",
             "Lower the dumbbells until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
     {
         "exerciseId": "0292",
+        "hxId": "HX0545",
         "name": "dumbbell incline triceps extension",
         "bodyPart": "upper arms",
         "equipment": "dumbbell",
@@ -4447,11 +6127,19 @@
             "Bend the elbows and lower the dumbbells behind the head.",
             "Keep the upper arms still and the ribs down.",
             "Extend the elbows to straighten the arms and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/triceps.png",
+            "secondary": [
+                "muscles/shoulders.png",
+                "muscles/abs.png"
+            ]
+        },
+        "equipmentImage": "equipments/dumbbell.png"
     },
-   
     {
         "exerciseId": "0293",
+        "hxId": "HX1311",
         "name": "wide-grip pull-up",
         "bodyPart": "back",
         "equipment": "body weight",
@@ -4471,10 +6159,18 @@
             "Pull the elbows down and out until the chin clears the bar.",
             "Squeeze the lats at the top.",
             "Lower to a full hang and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     },
     {
         "exerciseId": "0294",
+        "hxId": "HX1300",
         "name": "weighted squat",
         "bodyPart": "upper legs",
         "equipment": "weighted",
@@ -4494,10 +6190,19 @@
             "Sit the hips down and back until the thighs are about parallel.",
             "Keep the heels down and the chest up.",
             "Drive through the feet to stand and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/glutes.png",
+            "secondary": [
+                "muscles/quadriceps.png",
+                "muscles/hamstrings.png"
+            ]
+        },
+        "equipmentImage": "equipments/weighted.png"
     },
     {
         "exerciseId": "0296",
+        "hxId": "HX1197",
         "name": "smith seated shoulder press",
         "bodyPart": "shoulders",
         "equipment": "smith machine",
@@ -4517,10 +6222,19 @@
             "Press the bar overhead until the arms are straight.",
             "Lower it to about chin or upper-chest height, keeping the wrists stacked.",
             "Press up again and rack the bar when you finish."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/triceps.png",
+                "muscles/back_lats.png"
+            ]
+        },
+        "equipmentImage": "equipments/smith_machine.png"
     },
     {
         "exerciseId": "0298",
+        "hxId": "HX0227",
         "name": "barbell upright row",
         "bodyPart": "shoulders",
         "equipment": "barbell",
@@ -4540,10 +6254,19 @@
             "Pull the bar up toward your chin, leading with the elbows until they are about shoulder height.",
             "Stop if the shoulders pinch, and keep the wrists from rising above the elbows.",
             "Lower the bar to the thighs under control and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/shoulders.png",
+            "secondary": [
+                "muscles/back_lats.png",
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/barbell.png"
     },
     {
         "exerciseId": "0299",
+        "hxId": "HX0441",
         "name": "close-grip chin-up",
         "bodyPart": "back",
         "equipment": "body weight",
@@ -4563,6 +6286,13 @@
             "Pull your chest toward the bar until your chin clears it.",
             "Squeeze the lats at the top without craning the neck.",
             "Lower until the arms are straight and repeat."
-        ]
+        ],
+        "targetMuscleImages": {
+            "primary": "muscles/back_lats.png",
+            "secondary": [
+                "muscles/biceps.png"
+            ]
+        },
+        "equipmentImage": "equipments/bodyweight.png"
     }
 ]

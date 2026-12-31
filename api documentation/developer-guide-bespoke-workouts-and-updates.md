@@ -548,11 +548,11 @@ The backend enforces server-side verification of entitlements. The app should ch
 
 ---
 
-## 6. How to Re-Run Bespoke Data Ingestion (Server Admin)
+## 6. How to Reload the Exercise Catalog (Server Admin)
 
-To reload or re-sync all bespoke plans and exercises from `resources/bespoke_workout_plans.xlsx`:
+The only dataset is `resources/vitalanimations_4k/VA.json`. To reload it and the New to Fitness plans:
 ```bash
-docker exec hawiisaac_web_server python manage.py load_bespoke_plans
+docker exec hawiisaac_web_server python manage.py load_unified_dataset
+docker exec hawiisaac_web_server python manage.py load_new_to_fitness_plans
 ```
-This management command is completely idempotent and safe to re-run anytime. It links all 4 schedule days, sets rest days, and maps exercise metadata cleanly.
-
+Both commands are safe to re-run.

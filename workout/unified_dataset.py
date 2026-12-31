@@ -1,21 +1,18 @@
 """
-Build / read helpers for the HYKX exercise catalog (resources/unified/exercises.unified.json).
+Read helpers for the HYKX exercise catalog: resources/vitalanimations_4k/VA.json (Vital Animations).
 
-The only source is resources/vitalanimations_4k/VA.json (Vital Animations).
-Thumbnails are still frames of the videos, in resources/vitalanimations_4k/thumbnails/.
+VA.json is the only dataset. Next to it: videos, thumbnails/ (still frames of the videos),
+muscles/ (target muscle pictures) and equipments/ (equipment pictures).
 """
 import json
 import os
 import re
-from collections import Counter
 
 from django.conf import settings
 
 RESOURCES = settings.BASE_DIR / 'resources'
 SOURCE_DIR = RESOURCES / 'vitalanimations_4k'
 SOURCE_JSON = SOURCE_DIR / 'VA.json'
-OUT_DIR = RESOURCES / 'unified'
-UNIFIED_JSON = OUT_DIR / 'exercises.unified.json'
 
 ATTRIBUTION = '\u00a9 Vital Animations'
 URL_PREFIX = '/vital-media/'  # served by hawiisaac/urls.py
@@ -36,23 +33,25 @@ def _media_url(rel):
     return URL_PREFIX + rel if os.path.exists(SOURCE_DIR / rel) else None
 
 
-def build():
-    """Return (records, stats): one record per VA.json exercise."""
-    source = json.load(open(SOURCE_JSON, encoding='utf-8'))
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+def _muscle_images(e):
+    """[{muscle, role, image}] for the pictures VA.json assigns, one entry per picture."""
+    pictures = e.get('targetMuscleImages') or {}
+    out = []
+    for role, rels in (('primary', [pictures.get('primary')]), ('secondary', pictures.get('secondary') or [])):
+        for rel in filter(None, rels):
+            url = _media_url(rel)
+            if url:
+                out.append({'muscle': os.path.splitext(os.path.basename(rel))[0], 'role': role, 'image': url})
+    return out
 
-    # Stable HX ids across re-runs
-    id_map_path = OUT_DIR / 'id_map.json'
-    id_map = json.load(open(id_map_path)) if id_map_path.exists() else {}
-    next_n = max([int(v[2:]) for v in id_map.values()] or [0]) + 1
+
+def load_unified():
+    """One record per VA.json exercise."""
+    with open(SOURCE_JSON, encoding='utf-8') as fp:
+        source = json.load(fp)
 
     records, names = [], set()
     for e in source:
-        key = f"vital:{e['exerciseId']}"
-        if key not in id_map:
-            id_map[key] = f'HX{next_n:04d}'
-            next_n += 1
-
         name = base = e['name'].strip().lower()
         n = 2
         while name in names:
@@ -65,12 +64,14 @@ def build():
         videos = {res: _media_url(f"{res}/{e['exerciseId']}.mp4") for res in ('480', '1080', '4k')}
         difficulty = e.get('difficulty')
         records.append({
-            'id': id_map[key], 'source': 'vital', 'source_id': e['exerciseId'], 'name': name,
+            'id': e['hxId'], 'source': 'vital', 'source_id': e['exerciseId'], 'name': name,
             'body_part': body_part, 'hykx_section': SECTION_BY_BODY_PART.get(body_part, 'upper'),
             'exercise_type': e.get('category') or 'strength', 'equipment': equipment, 'target': target,
             'muscle_group': MUSCLE_GROUP.get(target, target),
             'secondary_muscles': [m.strip().lower() for m in (e.get('secondaryMuscles') or []) if m],
             'difficulty': difficulty,
+            'muscle_images': _muscle_images(e),
+            'equipment_image': _media_url(e['equipmentImage']) if e.get('equipmentImage') else None,
             'description': {'en': ' '.join(e.get('description') or []).strip()},
             'instruction_steps': {'en': e.get('instructions') or []},
             'media': {'video': videos, 'thumbnail': _media_url(f"thumbnails/{e['exerciseId']}.jpg")},
@@ -78,24 +79,4 @@ def build():
             'attribution': ATTRIBUTION,
         })
 
-    json.dump(id_map, open(id_map_path, 'w'), indent=1, sort_keys=True)
-    stats = {
-        'total': len(records),
-        'by_difficulty': dict(Counter(r['difficulty'] for r in records)),
-        'by_section': dict(Counter(r['hykx_section'] for r in records)),
-        'in_new_to_fitness': sum(r['is_free'] for r in records),
-        'missing_thumbnail': sum(not r['media']['thumbnail'] for r in records),
-        'missing_video': {res: sum(not r['media']['video'][res] for r in records) for res in ('480', '1080', '4k')},
-    }
-    return records, stats
-
-
-def write_outputs(records, stats):
-    with open(UNIFIED_JSON, 'w', encoding='utf-8') as fp:
-        json.dump(records, fp, ensure_ascii=False, indent=2)
-    json.dump(stats, open(OUT_DIR / 'build_stats.json', 'w'), indent=2)
-
-
-def load_unified():
-    with open(UNIFIED_JSON, encoding='utf-8') as fp:
-        return json.load(fp)
+    return records
